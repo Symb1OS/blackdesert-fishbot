@@ -1,6 +1,6 @@
 package ru.namibios.bdofishbot.bot;
 
-import org.apache.log4j.Logger;
+import lombok.extern.slf4j.Slf4j;
 import ru.namibios.bdofishbot.bot.template.Loot;
 import ru.namibios.bdofishbot.bot.template.MatrixTemplate;
 import ru.namibios.bdofishbot.cli.Application;
@@ -14,10 +14,8 @@ import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
 
+@Slf4j
 public class ImageParser {
-
-	private final Logger LOG = Logger.getLogger(ImageParser.class);
-	
 	private int[][] screenMatrix;
 	private ArrayList<int[][]> keyList;
 	
@@ -125,14 +123,14 @@ public class ImageParser {
 		while(index < collectionTemplate.length){
 			List<int[][]> templateNumber = collectionTemplate[index].getTemplates();
 			if (Application.getInstance().DEBUG_IMAGE_PARSER()) {
-				LOG.debug("Category: " + Loot.values()[index].name() + "(" + index + ")");
+				log.debug("Category: " + Loot.values()[index].name() + "(" + index + ")");
 			}
 			for (int[][] template : templateNumber) {
 				if(!isCorrectrDimension(numberMatrix, template)) continue;
 				coef.init(numberMatrix, template);
 				coef.calculate(index);
 				if (Application.getInstance().DEBUG_IMAGE_PARSER()) {
-					LOG.debug(coef);
+					log.debug("{}", coef);
 				}
 				if (coef.isFullMatch()) {
 					return coef.getRezultIndex();
@@ -230,7 +228,7 @@ public class ImageParser {
 			if( isNewKoef ){
 				rezultIndex = index;
 				maxCalcKoef = calcKoef;
-				LOG.debug("maxCalcKoef=" + maxCalcKoef);
+				log.debug("maxCalcKoef=" + maxCalcKoef);
 			}
 		}
 

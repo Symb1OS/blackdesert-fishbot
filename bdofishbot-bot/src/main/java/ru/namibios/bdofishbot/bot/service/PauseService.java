@@ -1,15 +1,13 @@
 package ru.namibios.bdofishbot.bot.service;
 
 import org.apache.commons.lang3.time.DurationFormatUtils;
-import org.apache.log4j.Logger;
+import lombok.extern.slf4j.Slf4j;
 import ru.namibios.bdofishbot.bot.HotSlot;
 import ru.namibios.bdofishbot.bot.Timer;
 import ru.namibios.bdofishbot.utils.DelayUtils;
 
+@Slf4j
 public class PauseService {
-
-    private static final Logger LOG = Logger.getLogger(PauseService.class);
-
     private Timer timer;
 
     private HotSlot hotSlot;
@@ -22,13 +20,13 @@ public class PauseService {
     public void rest(){
 
         long periodWithRandom = hotSlot.getPeriodWithRandom();
-        LOG.info("Paused work on " + format(periodWithRandom));
+        log.info("Paused work on " + format(periodWithRandom));
 
         DelayUtils.delay(periodWithRandom);
 
         timer.reset();
 
-        LOG.info("Continue work.. Next pause over " + format(hotSlot.getDelay()) + " - " + format(hotSlot.getRandomDelay()));
+        log.info("Continue work.. Next pause over " + format(hotSlot.getDelay()) + " - " + format(hotSlot.getRandomDelay()));
     }
 
     private String format(long time){

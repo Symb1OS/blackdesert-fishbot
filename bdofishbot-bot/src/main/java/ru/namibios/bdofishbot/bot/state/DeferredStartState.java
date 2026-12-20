@@ -1,19 +1,17 @@
 package ru.namibios.bdofishbot.bot.state;
 
-import org.apache.log4j.Logger;
+import lombok.extern.slf4j.Slf4j;
 import ru.namibios.bdofishbot.cli.Application;
 import ru.namibios.bdofishbot.utils.DelayUtils;
 import ru.namibios.bdofishbot.utils.TimeUtils;
 
+@Slf4j
 public class DeferredStartState extends State {
-
-    private static final Logger LOG = Logger.getLogger(DeferredStartState.class);
-
     public DeferredStartState(FishBot fishBot) {
         super(fishBot);
 
         if (Application.getInstance().TASK_START().isActive()) {
-            LOG.info("Bot starting over " + TimeUtils.getStringTime(Application.getInstance().TASK_START().getDelay()));
+            log.info("Bot starting over " + TimeUtils.getStringTime(Application.getInstance().TASK_START().getDelay()));
         }
     }
 

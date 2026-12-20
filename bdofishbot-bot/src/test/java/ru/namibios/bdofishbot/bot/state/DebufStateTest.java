@@ -3,17 +3,15 @@ package ru.namibios.bdofishbot.bot.state;
 import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
-import org.mockito.InjectMocks;
 import org.mockito.Mock;
-import org.mockito.MockitoAnnotations;
-import org.mockito.runners.MockitoJUnitRunner;
+import org.mockito.junit.MockitoJUnitRunner;
 import ru.namibios.bdofishbot.bot.command.Command;
 import ru.namibios.bdofishbot.bot.command.DebufStatus;
 import ru.namibios.bdofishbot.bot.service.input.InputService;
 
 import java.io.IOException;
 
-import static org.mockito.Matchers.isA;
+import static org.mockito.ArgumentMatchers.isA;
 import static org.mockito.Mockito.*;
 
 
@@ -29,12 +27,15 @@ public class DebufStateTest {
     @Mock
     private DebufStatus debufStatus;
 
-    @InjectMocks
     private DebufState debufState;
 
     @Before
     public void setUp() throws Exception {
-        MockitoAnnotations.initMocks(this);
+        when(fishBot.getInputService()).thenReturn(inputService);
+        debufState = new DebufState(fishBot);
+        java.lang.reflect.Field field = DebufState.class.getDeclaredField("debufStatus");
+        field.setAccessible(true);
+        field.set(debufState, debufStatus);
     }
 
     @Test

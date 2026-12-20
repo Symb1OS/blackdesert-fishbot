@@ -1,6 +1,6 @@
 package ru.namibios.bdofishbot.gui;
 
-import org.apache.log4j.Logger;
+import lombok.extern.slf4j.Slf4j;
 import ru.namibios.bdofishbot.bot.service.HttpService;
 import ru.namibios.bdofishbot.cli.Application;
 import ru.namibios.bdofishbot.gui.view.RootView;
@@ -10,10 +10,8 @@ import javax.swing.*;
 import java.awt.event.WindowAdapter;
 import java.awt.event.WindowEvent;
 
+@Slf4j
 public class CheckUpdate extends WindowAdapter{
-
-    private static final Logger LOG = Logger.getLogger(CheckUpdate.class);
-
     private static final String LATEST_RELEASE_URL = "https://github.com/Symb1OS/blackdesert-fishbot/releases/latest";
 
     private RootView rootView;
@@ -31,8 +29,8 @@ public class CheckUpdate extends WindowAdapter{
             String lastReleaseTag = httpService.getLastReleaseTag().replaceAll("\\D", "");
             String curVersion = Application.getUser().getVersion().replaceAll("\\D", "");
 
-            LOG.debug("Current version: " + curVersion);
-            LOG.debug("Last available version: " + lastReleaseTag);
+            log.debug("Current version: " + curVersion);
+            log.debug("Last available version: " + lastReleaseTag);
 
             if (!curVersion.isEmpty() && Integer.valueOf(curVersion) < Integer.valueOf(lastReleaseTag))
                 return true;

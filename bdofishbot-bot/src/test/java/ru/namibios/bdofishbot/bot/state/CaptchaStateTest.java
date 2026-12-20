@@ -3,18 +3,18 @@ package ru.namibios.bdofishbot.bot.state;
 import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
-import org.mockito.InjectMocks;
 import org.mockito.Mock;
-import org.mockito.MockitoAnnotations;
-import org.mockito.runners.MockitoJUnitRunner;
+import org.mockito.junit.MockitoJUnitRunner;
+import ru.namibios.bdofishbot.bot.Stats;
 import ru.namibios.bdofishbot.bot.command.Captcha;
 import ru.namibios.bdofishbot.bot.command.Command;
 import ru.namibios.bdofishbot.bot.service.input.InputService;
 
 import java.io.IOException;
 
-import static org.mockito.Matchers.any;
-import static org.mockito.Matchers.isA;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.isA;
+import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -30,19 +30,23 @@ public class CaptchaStateTest {
     @Mock
     private Captcha captcha;
 
-    @InjectMocks
     private CaptchaState captchaState;
 
     @Before
     public void setUp() throws Exception {
-        MockitoAnnotations.initMocks(this);
+        when(fishBot.getInputService()).thenReturn(inputService);
+        when(fishBot.getStats()).thenReturn(mock(Stats.class));
+        captchaState = new CaptchaState(fishBot);
+        java.lang.reflect.Field field = CaptchaState.class.getDeclaredField("captcha");
+        field.setAccessible(true);
+        field.set(captchaState, captcha);
     }
 
     @Test
     public void testSendToInput() throws IOException {
 
         when(captcha.getKey()).thenReturn("wasd");
-        when(inputService.send(any(Captcha.class))).thenReturn(true);
+        when(inputService.send(any(Command.class))).thenReturn(true);
 
         captchaState.onStep();
 
@@ -56,7 +60,7 @@ public class CaptchaStateTest {
     public void testReturnToStart() throws IOException {
 
         when(captcha.getKey()).thenReturn("");
-        when(inputService.send(any(Captcha.class))).thenReturn(false);
+        when(inputService.send(any(Command.class))).thenReturn(false);
 
         captchaState.onStep();
 

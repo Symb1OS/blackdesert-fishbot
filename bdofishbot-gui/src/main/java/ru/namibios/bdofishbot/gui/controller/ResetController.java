@@ -1,6 +1,6 @@
 package ru.namibios.bdofishbot.gui.controller;
 
-import org.apache.log4j.Logger;
+import lombok.extern.slf4j.Slf4j;
 import ru.namibios.bdofishbot.cli.Application;
 import ru.namibios.bdofishbot.utils.ExceptionUtils;
 
@@ -10,20 +10,18 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Paths;
 
+@Slf4j
 public class ResetController implements ActionListener {
-
-    private static final Logger LOG = Logger.getLogger(ResetController.class);
-
     @Override
     public void actionPerformed(ActionEvent e) {
 
         try {
 
-            LOG.info("delete application.properties..");
+            log.info("delete application.properties..");
             Files.delete(Paths.get("resources/application.properties"));
 
         } catch (IOException ioe) {
-            LOG.info("application.properties not found.");
+            log.info("application.properties not found.");
         }
 
         try {
@@ -31,7 +29,7 @@ public class ResetController implements ActionListener {
             Application.restart();
 
         } catch (IOException ioe) {
-            LOG.error(ExceptionUtils.getString(ioe));
+            log.error(ExceptionUtils.getString(ioe));
         }
 
     }

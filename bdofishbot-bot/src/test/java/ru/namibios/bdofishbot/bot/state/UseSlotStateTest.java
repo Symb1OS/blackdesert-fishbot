@@ -3,10 +3,9 @@ package ru.namibios.bdofishbot.bot.state;
 import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
-import org.mockito.InjectMocks;
 import org.mockito.Mock;
-import org.mockito.MockitoAnnotations;
-import org.mockito.runners.MockitoJUnitRunner;
+import org.mockito.junit.MockitoJUnitRunner;
+import ru.namibios.bdofishbot.bot.Stats;
 import ru.namibios.bdofishbot.bot.command.Command;
 import ru.namibios.bdofishbot.bot.command.ShortCommand;
 import ru.namibios.bdofishbot.bot.service.SlotService;
@@ -14,9 +13,10 @@ import ru.namibios.bdofishbot.bot.service.input.InputService;
 
 import java.io.IOException;
 
-import static org.mockito.Matchers.any;
-import static org.mockito.Matchers.isA;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.isA;
 import static org.mockito.Mockito.*;
+import static org.mockito.Mockito.mock;
 
 @RunWith(MockitoJUnitRunner.class)
 public class UseSlotStateTest {
@@ -30,13 +30,14 @@ public class UseSlotStateTest {
     @Mock
     private SlotService slotService;
 
-    @InjectMocks
     private UseSlotState useSlotState;
 
     @Before
     public void setUp() throws Exception {
-
-        MockitoAnnotations.initMocks(this);
+        when(fishBot.getInputService()).thenReturn(inputService);
+        when(fishBot.getStats()).thenReturn(mock(Stats.class));
+        when(fishBot.getSlotService()).thenReturn(slotService);
+        useSlotState = new UseSlotState(fishBot);
     }
 
     @Test

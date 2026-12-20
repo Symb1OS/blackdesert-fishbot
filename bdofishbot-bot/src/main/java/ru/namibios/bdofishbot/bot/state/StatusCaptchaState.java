@@ -1,6 +1,6 @@
 package ru.namibios.bdofishbot.bot.state;
 
-import org.apache.log4j.Logger;
+import lombok.extern.slf4j.Slf4j;
 import ru.namibios.bdofishbot.bot.Stats;
 import ru.namibios.bdofishbot.bot.service.HttpService;
 import ru.namibios.bdofishbot.bot.service.StatusService;
@@ -12,10 +12,8 @@ import ru.namibios.bdofishbot.utils.ExceptionUtils;
 
 import java.util.Date;
 
+@Slf4j
 public class StatusCaptchaState extends State{
-
-	private static final Logger LOG = Logger.getLogger(StatusCaptchaState.class);
-
 	private final long startTime;
 
 	private HttpService httpService = new HttpService();
@@ -40,7 +38,7 @@ public class StatusCaptchaState extends State{
 		this.stats = fishBot.getStats();
 		stats.initStatusCaptchaStart();
 
-		LOG.info("Check status parsing captcha");
+		log.info("Check status parsing captcha");
 	}
 
     public void setFilename(String filename) {
@@ -55,12 +53,12 @@ public class StatusCaptchaState extends State{
 			StatusCaptchaTemplate status = statusService.getTemplate(new StatusCaptcha());
 
 			if (timer.isOver(Application.getInstance().STATE_STATUS_CAPTCHA_MAX_TIME())) {
-				LOG.info("Captcha parsed success. Go filter loot...");
+				log.info("Captcha parsed success. Go filter loot...");
 				fishBot.setState(new FilterLootState(fishBot));
 				stats.setStatusCaptcha(true);
 
 			} else if (status == StatusCaptchaTemplate.FAILED){
-				LOG.info("Captcha parsed failure. Back to start...");
+				log.info("Captcha parsed failure. Back to start...");
 				fishBot.setState(new StartFishState(fishBot));
 				httpService.markFail(filename);
 				stats.setStatusCaptcha(false);
@@ -69,8 +67,8 @@ public class StatusCaptchaState extends State{
 			stats.initStatusCaptchaEnd();
 
 		}catch (Exception e) {
-			LOG.info(String.format(Message.LOG_FORMAT_ERROR, e));
-			LOG.error(ExceptionUtils.getString(e));
+			log.info(String.format(Message.LOG_FORMAT_ERROR, e));
+			log.error(ExceptionUtils.getString(e));
 
 			fishBot.setState(new FilterLootState(fishBot));
 

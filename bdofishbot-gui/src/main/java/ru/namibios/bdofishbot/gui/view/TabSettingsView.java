@@ -4,7 +4,7 @@ import com.fazecast.jSerialComm.SerialPort;
 import com.intellij.uiDesigner.core.GridConstraints;
 import com.intellij.uiDesigner.core.GridLayoutManager;
 import com.intellij.uiDesigner.core.Spacer;
-import org.apache.log4j.Logger;
+import lombok.extern.slf4j.Slf4j;
 import ru.namibios.bdofishbot.cli.Application;
 import ru.namibios.bdofishbot.cli.config.GameMenu;
 import ru.namibios.bdofishbot.cli.config.InputMode;
@@ -31,6 +31,7 @@ import java.nio.charset.StandardCharsets;
 import java.util.Arrays;
 import java.util.ResourceBundle;
 
+@Slf4j
 public class TabSettingsView extends JDialog {
     private JPanel content;
     private JTabbedPane tabPane;
@@ -333,9 +334,6 @@ public class TabSettingsView extends JDialog {
     private CustomVerifier delayPeriodVerifier;
     private CustomVerifier delayVerifier;
     private CustomVerifier rodCountVerifier;
-
-    private static final Logger LOG = Logger.getLogger(TabSettingsView.class);
-
     private static final String REGEX_DELAY_OR_PERIOD = "[0-9]+[m|s]{0,1}";
     private static final String REGEX_DELAY = "[0-9]+";
     private static final String REGEX_SLOT = "[a-z0-9-=]{1}";
@@ -430,8 +428,8 @@ public class TabSettingsView extends JDialog {
                 cbPort.addItem(new String(portNames[i].getDescriptivePortName().getBytes(StandardCharsets.ISO_8859_1), "Cp1251"));
 
             } catch (Exception e) {
-                LOG.info(String.format(Message.LOG_FORMAT_ERROR, e));
-                LOG.error(ExceptionUtils.getString(e));
+                log.info(String.format(Message.LOG_FORMAT_ERROR, e));
+                log.error(ExceptionUtils.getString(e));
             }
         }
 

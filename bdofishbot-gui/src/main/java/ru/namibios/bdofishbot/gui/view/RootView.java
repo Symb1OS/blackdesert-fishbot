@@ -3,9 +3,9 @@ package ru.namibios.bdofishbot.gui.view;
 import com.intellij.uiDesigner.core.GridConstraints;
 import com.intellij.uiDesigner.core.GridLayoutManager;
 import com.intellij.uiDesigner.core.Spacer;
-import org.apache.log4j.LogManager;
-import org.apache.log4j.Logger;
-import org.apache.log4j.PatternLayout;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.core.LoggerContext;
+import lombok.extern.slf4j.Slf4j;
 import org.jnativehook.GlobalScreen;
 import org.jnativehook.NativeHookException;
 import org.springframework.messaging.converter.MappingJackson2MessageConverter;
@@ -39,10 +39,8 @@ import java.util.logging.Level;
 
 import static ru.namibios.bdofishbot.gui.UI.*;
 
+@Slf4j
 public class RootView extends JFrame {
-
-    private static final Logger LOG = Logger.getLogger(RootView.class);
-
     private JPanel contentPane;
     private JButton buttonStart;
     private JButton buttonStop;
@@ -73,9 +71,16 @@ public class RootView extends JFrame {
         java.util.logging.Logger logger = java.util.logging.Logger.getLogger(GlobalScreen.class.getPackage().getName());
         logger.setLevel(Level.OFF);
 
-        TextAreaAppender appender = new TextAreaAppender(taLog);
-        appender.setLayout(new PatternLayout("[%d{dd.MM.yyyy HH:mm:ss}] - %m%n"));
-        LogManager.getRootLogger().addAppender(appender);
+        TextAreaAppender appender = TextAreaAppender.create(taLog);
+        appender.start();
+        if (LogManager.getContext(false) instanceof LoggerContext) {
+            LoggerContext context = (LoggerContext) LogManager.getContext(false);
+            context.getConfiguration().addAppender(appender);
+            context.getConfiguration().getRootLogger().addAppender(appender, null, null);
+            context.updateLoggers();
+        } else {
+            appender.stop();
+        }
 
         lMode.setIcon(new ImageIcon(SMALL_PREMIUM));
         lMode.setText(UIManager.getString("rootview.label.mode"));
@@ -142,7 +147,7 @@ public class RootView extends JFrame {
         setJMenuBar(menuBar);
 
         if (Application.getUser().isPremium()) {
-            LOG.debug("Premium user");
+            log.debug("Premium user");
             premiumLabel.setIcon(new ImageIcon(IMG_PREMIUM));
         }
 
@@ -167,7 +172,7 @@ public class RootView extends JFrame {
             GlobalScreen.addNativeMouseMotionListener(new MousePointer(mouseXY));
 
         } catch (NativeHookException e) {
-            LOG.error(ExceptionUtils.getString(e));
+            log.error(ExceptionUtils.getString(e));
         }
 
         if (Application.getInstance().TELEGRAM()) {
@@ -177,7 +182,11 @@ public class RootView extends JFrame {
             stompClient.setMessageConverter(new MappingJackson2MessageConverter());
 
             StompSessionHandler sessionHandler = new TelegramHandler(buttonStart, buttonStop);
-            stompClient.connect(Application.getInstance().URL_WS(), sessionHandler);
+            stompClient.connectAsync(Application.getInstance().URL_WS(), sessionHandler)
+                    .exceptionally(t -> {
+                        log.error("STOMP connect failed", t);
+                        return null;
+                    });
         }
 
         ToolTipManager.sharedInstance().setDismissDelay(1000 * 100);

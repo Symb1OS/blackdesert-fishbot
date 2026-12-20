@@ -1,6 +1,7 @@
 package ru.namibios.bdofishbot.bot.template;
 
-import org.apache.log4j.Logger;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import ru.namibios.bdofishbot.bot.ImageParser;
 import ru.namibios.bdofishbot.cli.Application;
 import ru.namibios.bdofishbot.utils.ExceptionUtils;
@@ -18,10 +19,9 @@ public enum StatusCutTemplate implements MatrixTemplate{
 
 	BAD("resources/templates/statuscut/bad");
 
+    private final Logger log = LoggerFactory.getLogger(getClass());
+
 	private final List<int[][]> templates;
-
-	private final Logger LOG = Logger.getLogger(StatusCutTemplate.class);
-
 	@Override
 	public List<int[][]> getTemplates() {
 		return templates;
@@ -32,7 +32,7 @@ public enum StatusCutTemplate implements MatrixTemplate{
 
         File[] filenames = new File(fileFolderName).listFiles();
         if (filenames != null && filenames.length == 0) {
-            LOG.error("Folder is empty: " + fileFolderName);
+            log.error("Folder is empty: " + fileFolderName);
             Application.closeBot(Application.CODE_INIT_STATUS_CUT);
         }
 
@@ -43,7 +43,7 @@ public enum StatusCutTemplate implements MatrixTemplate{
                     .forEach(templates::add);
 
         } catch (Exception e) {
-            LOG.error(ExceptionUtils.getString(e));
+            log.error(ExceptionUtils.getString(e));
             Application.closeBot(Application.CODE_INIT_STATUS_CUT);
         }
 

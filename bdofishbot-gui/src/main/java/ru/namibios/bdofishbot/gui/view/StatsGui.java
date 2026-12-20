@@ -2,7 +2,7 @@ package ru.namibios.bdofishbot.gui.view;
 
 import com.intellij.uiDesigner.core.GridConstraints;
 import com.intellij.uiDesigner.core.GridLayoutManager;
-import org.apache.log4j.Logger;
+import lombok.extern.slf4j.Slf4j;
 import ru.namibios.bdofishbot.bot.StatSeries;
 import ru.namibios.bdofishbot.bot.Stats;
 import ru.namibios.bdofishbot.bot.state.FishBot;
@@ -20,10 +20,8 @@ import java.util.List;
 import java.util.OptionalDouble;
 import java.util.function.Predicate;
 
+@Slf4j
 public class StatsGui extends JDialog {
-
-    private static final Logger LOG = Logger.getLogger(StatsGui.class);
-
     private JTextArea area;
     private JPanel panel;
 
@@ -52,20 +50,20 @@ public class StatsGui extends JDialog {
         });
 
         new Thread(() -> {
-            LOG.debug(getName() + " start");
+            log.debug(getName() + " start");
             while (isOpen) {
                 if (bot.getFishBot() != null && bot.getFishBot().isRunned()) {
                     try {
                         update();
                         DelayUtils.delay(Application.getInstance().DELAY_STATS_GUI());
                     } catch (Exception e) {
-                        LOG.debug(ExceptionUtils.getString(e));
+                        log.debug(ExceptionUtils.getString(e));
                     }
                 } else {
                     break;
                 }
             }
-            LOG.debug(getName() +  " stop");
+            log.debug(getName() +  " stop");
         }).start();
     }
 
@@ -75,7 +73,7 @@ public class StatsGui extends JDialog {
             Stats stats = fishBot.getStats();
             List<StatSeries> series = stats.getSeries();
             if (series.isEmpty()) {
-                LOG.debug("empty series..");
+                log.debug("empty series..");
                 return;
             }
 

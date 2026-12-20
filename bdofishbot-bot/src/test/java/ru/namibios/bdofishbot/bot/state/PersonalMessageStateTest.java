@@ -3,10 +3,8 @@ package ru.namibios.bdofishbot.bot.state;
 import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
-import org.mockito.InjectMocks;
 import org.mockito.Mock;
-import org.mockito.MockitoAnnotations;
-import org.mockito.runners.MockitoJUnitRunner;
+import org.mockito.junit.MockitoJUnitRunner;
 import ru.namibios.bdofishbot.bot.command.Command;
 import ru.namibios.bdofishbot.bot.command.PersonalMessage;
 import ru.namibios.bdofishbot.bot.service.input.InputService;
@@ -15,6 +13,8 @@ import ru.namibios.bdofishbot.cli.config.Message;
 
 import java.io.IOException;
 
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.isA;
 import static org.mockito.Mockito.*;
 
 @RunWith(MockitoJUnitRunner.class)
@@ -29,13 +29,15 @@ public class PersonalMessageStateTest {
     @Mock
     private InputService inputService;
 
-    @InjectMocks
     private PersonalMessageState personalMessageState;
 
     @Before
     public void setUp() throws Exception {
-
-        MockitoAnnotations.initMocks(this);
+        when(fishBot.getInputService()).thenReturn(inputService);
+        personalMessageState = new PersonalMessageState(fishBot);
+        java.lang.reflect.Field field = PersonalMessageState.class.getDeclaredField("pm");
+        field.setAccessible(true);
+        field.set(personalMessageState, pm);
     }
 
     @Test
@@ -54,7 +56,7 @@ public class PersonalMessageStateTest {
         verify(fishBot).setRunned(false);
 
         verify(fishBot).setPmDetected(true);
-        verify(fishBot).setState(isA(WaitFishState.class));
+        verify(fishBot).setState(isA(SelfThiefState.class));
 
     }
 
@@ -75,6 +77,6 @@ public class PersonalMessageStateTest {
         verify(inputService).send(any(Command.class));
 
         verify(fishBot).setPmDetected(true);
-        verify(fishBot).setState(isA(WaitFishState.class));
+        verify(fishBot).setState(isA(SelfThiefState.class));
     }
 }

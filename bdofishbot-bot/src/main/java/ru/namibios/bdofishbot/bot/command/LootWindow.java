@@ -1,6 +1,6 @@
 package ru.namibios.bdofishbot.bot.command;
 
-import org.apache.log4j.Logger;
+import lombok.extern.slf4j.Slf4j;
 import ru.namibios.bdofishbot.bot.ImageParser;
 import ru.namibios.bdofishbot.bot.Screen;
 import ru.namibios.bdofishbot.bot.template.CloseTemplate;
@@ -9,9 +9,9 @@ import ru.namibios.bdofishbot.cli.Application;
 import ru.namibios.bdofishbot.cli.config.Message;
 import ru.namibios.bdofishbot.utils.ExceptionUtils;
 
+@Slf4j
 public class LootWindow implements Command {
 
-    private final static Logger LOG = Logger.getLogger(Calendar.class);
 
     @Override
     public String getKey() {
@@ -24,7 +24,7 @@ public class LootWindow implements Command {
 
             MatrixTemplate value = parser.getNameTemplate();
             if (value == null) {
-                LOG.info("Incorrect loot window position.. Image saved resources/debug. Reset settings to default..");
+                log.info("Incorrect loot window position.. Image saved resources/debug. Reset settings to default..");
 
                 Screen lootWindow = new Screen(Application.getInstance().LOOT_WINDOW());
                 Screen full = new Screen(Application.getInstance().FULL_SCREEN(), false);
@@ -37,8 +37,8 @@ public class LootWindow implements Command {
             return value != null ? value.toString() : "";
 
         } catch (Exception e) {
-            LOG.info(String.format(Message.LOG_FORMAT_ERROR, e));
-            LOG.error(ExceptionUtils.getString(e));
+            log.info(String.format(Message.LOG_FORMAT_ERROR, e));
+            log.error(ExceptionUtils.getString(e));
         }
 
         return "";

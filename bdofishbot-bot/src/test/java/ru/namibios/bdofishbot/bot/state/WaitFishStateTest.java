@@ -3,20 +3,22 @@ package ru.namibios.bdofishbot.bot.state;
 import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
-import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.Mockito;
-import org.mockito.MockitoAnnotations;
-import org.mockito.runners.MockitoJUnitRunner;
+import org.mockito.junit.MockitoJUnitRunner;
+import ru.namibios.bdofishbot.bot.Stats;
 import ru.namibios.bdofishbot.bot.Timer;
 import ru.namibios.bdofishbot.bot.command.WaitFish;
+import ru.namibios.bdofishbot.bot.service.HttpService;
 import ru.namibios.bdofishbot.bot.service.input.InputService;
 import ru.namibios.bdofishbot.cli.Application;
 
 import java.io.IOException;
 
-import static org.mockito.Matchers.any;
-import static org.mockito.Matchers.isA;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.isA;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
 
 @RunWith(MockitoJUnitRunner.class)
 public class WaitFishStateTest {
@@ -30,12 +32,17 @@ public class WaitFishStateTest {
     @Mock
     private InputService inputService;
 
-    @InjectMocks
     private WaitFishState waitFishState;
 
     @Before
     public void setUp() throws Exception {
-        MockitoAnnotations.initMocks(this);
+        when(fishBot.getInputService()).thenReturn(inputService);
+        when(fishBot.getStats()).thenReturn(mock(Stats.class));
+        when(fishBot.getHttpService()).thenReturn(mock(HttpService.class));
+        waitFishState = new WaitFishState(fishBot);
+        java.lang.reflect.Field field = State.class.getDeclaredField("timer");
+        field.setAccessible(true);
+        field.set(waitFishState, timer);
     }
 
     @Test

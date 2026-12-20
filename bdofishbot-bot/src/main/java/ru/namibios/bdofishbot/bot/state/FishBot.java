@@ -1,7 +1,7 @@
 package ru.namibios.bdofishbot.bot.state;
 
 import org.apache.commons.lang3.time.DurationFormatUtils;
-import org.apache.log4j.Logger;
+import lombok.extern.slf4j.Slf4j;
 import ru.namibios.bdofishbot.bot.Slot;
 import ru.namibios.bdofishbot.bot.Stats;
 import ru.namibios.bdofishbot.bot.Timer;
@@ -30,10 +30,8 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
 
+@Slf4j
 public class FishBot {
-
-    private static final Logger LOG = Logger.getLogger(FishBot.class);
-
 	private State state;
 
     private boolean isRunned;
@@ -83,7 +81,7 @@ public class FishBot {
 				this.inputService = new EmulationService(new AWTRobot());
 				break;
 			default:
-				LOG.error("Unknown input mode. Check settings.");
+				log.error("Unknown input mode. Check settings.");
 				throw new IllegalArgumentException("Unknown input mode. Check settings.");
 		}
 
@@ -114,7 +112,7 @@ public class FishBot {
 				httpService.call(state.getClass().getName());
 
 			} catch (IOException e) {
-				LOG.error(ExceptionUtils.getString(e));
+				log.error(ExceptionUtils.getString(e));
 			}
 
 		});
@@ -133,7 +131,7 @@ public class FishBot {
 	public void notifyUser(String message){
 			
 		if(Application.getInstance().TELEGRAM()) {
-            LOG.info("Send telegram notification.");
+            log.info("Send telegram notification.");
 			Notification telegram = new TelegramNotification(message);
 			telegram.notifyUser();
 		}
@@ -142,32 +140,32 @@ public class FishBot {
 
 	public void stopExecutors(){
 		try {
-			LOG.debug("attempt to shutdown executor");
+			log.debug("attempt to shutdown executor");
 			executorService.shutdown();
 			executorService.awaitTermination(5, TimeUnit.SECONDS);
 		}
 		catch (InterruptedException e) {
-			LOG.error("tasks interrupted");
+			log.error("tasks interrupted");
 		}
 		finally {
 			if (!executorService.isTerminated()) {
-				LOG.debug("cancel non-finished tasks");
+				log.debug("cancel non-finished tasks");
 			}
-			LOG.debug("shutdown finished");
+			log.debug("shutdown finished");
 		}
 	}
 
 	public void saveStats() {
-    	LOG.info("Save stats..");
+    	log.info("Save stats..");
     	stats.updateEndWork();
 
 		String exportDate = LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyy-MM-dd-hh-mm-ss"));
 		try {
 			String filename = Path.RESOURCES + exportDate + ".json";
-			LOG.info("Export stats to " + filename);
+			log.info("Export stats to " + filename);
 			JSON.getInstance().writeValue(new File(filename), stats);
 		} catch (IOException e) {
-			LOG.error(ExceptionUtils.getString(e));
+			log.error(ExceptionUtils.getString(e));
 		}
 
 		try {
@@ -175,7 +173,7 @@ public class FishBot {
 			httpService.sendStats(statsJson);
 
 		} catch (IOException e) {
-			LOG.error(ExceptionUtils.getString(e));
+			log.error(ExceptionUtils.getString(e));
 		}
 
 	}

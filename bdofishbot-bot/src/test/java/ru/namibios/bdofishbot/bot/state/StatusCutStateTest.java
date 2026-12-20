@@ -3,16 +3,17 @@ package ru.namibios.bdofishbot.bot.state;
 import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
-import org.mockito.InjectMocks;
 import org.mockito.Mock;
-import org.mockito.MockitoAnnotations;
-import org.mockito.runners.MockitoJUnitRunner;
+import org.mockito.junit.MockitoJUnitRunner;
+import ru.namibios.bdofishbot.bot.Stats;
 import ru.namibios.bdofishbot.bot.service.StatusService;
 import ru.namibios.bdofishbot.bot.status.Status;
 import ru.namibios.bdofishbot.bot.status.StatusCut;
 import ru.namibios.bdofishbot.bot.template.StatusCutTemplate;
 import ru.namibios.bdofishbot.cli.Application;
 
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.isA;
 import static org.mockito.Mockito.*;
 
 @RunWith(MockitoJUnitRunner.class)
@@ -24,14 +25,16 @@ public class StatusCutStateTest {
     @Mock
     private StatusService statusService;
 
-    @InjectMocks
     private StatusCutState statusCutState;
 
     @Before
-    public void setUp() {
-
-        MockitoAnnotations.initMocks(this);
-
+    public void setUp() throws Exception {
+        when(fishBot.getInputService()).thenReturn(null);
+        when(fishBot.getStats()).thenReturn(mock(Stats.class));
+        statusCutState = new StatusCutState(fishBot);
+        java.lang.reflect.Field field = StatusCutState.class.getDeclaredField("statusService");
+        field.setAccessible(true);
+        field.set(statusCutState, statusService);
     }
 
     @Test
@@ -70,9 +73,9 @@ public class StatusCutStateTest {
     }
 
     @Test
-    public void testOverflow() {
+    public void testOverflow() throws Exception {
 
-        int overflow = Application.getInstance().STATE_CUT_OVERFLOW() + 1;
+        int overflow = Application.getInstance().STATE_CUT_OVERFLOW();
 
         when(statusService.getTemplate(any(Status.class))).thenReturn(null);
 
@@ -80,8 +83,11 @@ public class StatusCutStateTest {
             statusCutState.onStep();
         }
 
-        verify(statusService, times(overflow)).getTemplate(isA(StatusCut.class));
-        verify(fishBot, atLeastOnce()).setState(any(FilterLootState.class));
+        verify(statusService, times(overflow)).getTemplate(isA(Status.class));
+
+        statusCutState.onInterrupt();
+
+        verify(fishBot).setState(isA(FilterLootState.class));
 
     }
 

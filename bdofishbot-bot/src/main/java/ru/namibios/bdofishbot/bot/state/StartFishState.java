@@ -1,6 +1,6 @@
 package ru.namibios.bdofishbot.bot.state;
 
-import org.apache.log4j.Logger;
+import lombok.extern.slf4j.Slf4j;
 import ru.namibios.bdofishbot.bot.Stats;
 import ru.namibios.bdofishbot.bot.command.Calendar;
 import ru.namibios.bdofishbot.bot.command.ShortCommand;
@@ -9,10 +9,8 @@ import ru.namibios.bdofishbot.cli.Application;
 import ru.namibios.bdofishbot.cli.config.Message;
 import ru.namibios.bdofishbot.utils.ExceptionUtils;
 
+@Slf4j
 public class StartFishState extends State {
-
-	private static final Logger LOG = Logger.getLogger(StartFishState.class);
-
 	private PauseService pauseService;
 	private final Stats stats;
 
@@ -29,7 +27,7 @@ public class StartFishState extends State {
 
 	@Override
 	public void onStep() {
-		LOG.info("Start Fish...");
+		log.info("Start Fish...");
 
 		try {
 
@@ -52,8 +50,8 @@ public class StartFishState extends State {
 			}
 
 		} catch (Exception e) {
-			LOG.info(String.format(Message.LOG_FORMAT_ERROR, e));
-			LOG.error(ExceptionUtils.getString(e));
+			log.info(String.format(Message.LOG_FORMAT_ERROR, e));
+			log.error(ExceptionUtils.getString(e));
 		}
 
 	}

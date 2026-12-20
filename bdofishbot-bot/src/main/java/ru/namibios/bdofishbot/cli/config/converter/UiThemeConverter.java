@@ -2,7 +2,7 @@ package ru.namibios.bdofishbot.cli.config.converter;
 
 import com.jtattoo.plaf.hifi.HiFiLookAndFeel;
 import org.aeonbits.owner.Converter;
-import org.apache.log4j.Logger;
+import lombok.extern.slf4j.Slf4j;
 
 import javax.swing.*;
 import javax.swing.plaf.nimbus.NimbusLookAndFeel;
@@ -10,10 +10,8 @@ import java.lang.reflect.Method;
 import java.util.HashMap;
 import java.util.Map;
 
+@Slf4j
 public class UiThemeConverter implements Converter {
-
-    private static final Logger LOG = Logger.getLogger(UiThemeConverter.class);
-
     public static final Map<String, String> THEMES = new HashMap<>();
 
     static {
@@ -24,14 +22,14 @@ public class UiThemeConverter implements Converter {
     @Override
     public String convert(Method method, String input) {
 
-        LOG.debug("Theme: " + input);
+        log.debug("Theme: " + input);
 
         String theme = THEMES.get(input);
         if (theme == null) {
             theme = UIManager.getSystemLookAndFeelClassName();
         }
 
-        LOG.debug("Use " + theme);
+        log.debug("Use " + theme);
 
         return  theme;
 

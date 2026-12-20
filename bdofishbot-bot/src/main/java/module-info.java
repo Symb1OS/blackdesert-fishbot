@@ -2,8 +2,11 @@ module bdofishbot.bot {
 
     requires java.desktop;
     requires java.sql;
-    requires log4j;
-    requires jSerialComm;
+    requires static lombok;
+    requires org.slf4j;
+    requires org.apache.logging.log4j;
+    requires org.apache.logging.log4j.core;
+    requires com.fazecast.jSerialComm;
     requires org.apache.httpcomponents.httpcore;
     requires org.apache.httpcomponents.httpclient;
     requires org.apache.httpcomponents.httpmime;

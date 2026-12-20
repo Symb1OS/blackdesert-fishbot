@@ -1,16 +1,14 @@
 package ru.namibios.bdofishbot.bot.state;
 
-import org.apache.log4j.Logger;
+import lombok.extern.slf4j.Slf4j;
 import ru.namibios.bdofishbot.bot.command.ShortCommand;
 import ru.namibios.bdofishbot.bot.service.SlotService;
 import ru.namibios.bdofishbot.cli.Application;
 import ru.namibios.bdofishbot.cli.config.Message;
 import ru.namibios.bdofishbot.utils.ExceptionUtils;
 
+@Slf4j
 public class UseSlotState extends State {
-
-	private static final Logger LOG = Logger.getLogger(UseSlotState.class);
-
 	private SlotService slotService;
 
 	public UseSlotState(FishBot fishBot) {
@@ -22,13 +20,13 @@ public class UseSlotState extends State {
 	}
 
 	private void stop(){
-		LOG.info("Task: auto stop complete");
+		log.info("Task: auto stop complete");
 		fishBot.setRunned(false);
 		fishBot.notifyUser(Message.AUTO_STOP);
 	}
 
 	private void exit(){
-		LOG.info("Task: auto exit");
+		log.info("Task: auto exit");
 		fishBot.setRunned(false);
 		fishBot.notifyUser(Message.EXIT_GAME);
 	}
@@ -36,7 +34,7 @@ public class UseSlotState extends State {
 	@Override
 	public boolean onPremium() {
 		if (!Application.getUser().isPremium()) {
-			LOG.info("Use slots available only for premium user");
+			log.info("Use slots available only for premium user");
 			fishBot.setState(new StartFishState(fishBot));
 			return false;
 		}
@@ -47,12 +45,12 @@ public class UseSlotState extends State {
 	@Override
 	public void onStep() {
 
-	    LOG.info("Check slots..");
+	    log.info("Check slots..");
 
 	    try {
 
 			if (slotService.isReady()) {
-				LOG.info("Slot ready.. Use");
+				log.info("Slot ready.. Use");
 				fishBot.call();
 
 				String key = slotService.getKey();
@@ -70,8 +68,8 @@ public class UseSlotState extends State {
 			fishBot.setState(new StartFishState(fishBot));
 
 		} catch (Exception e) {
-			LOG.info(String.format(Message.LOG_FORMAT_ERROR, e));
-			LOG.error(ExceptionUtils.getString(e));
+			log.info(String.format(Message.LOG_FORMAT_ERROR, e));
+			log.error(ExceptionUtils.getString(e));
 
 			fishBot.setState(new StartFishState(fishBot));
 		}

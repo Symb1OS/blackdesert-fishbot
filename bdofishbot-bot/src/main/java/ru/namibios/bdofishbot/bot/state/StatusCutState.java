@@ -1,6 +1,6 @@
 package ru.namibios.bdofishbot.bot.state;
 
-import org.apache.log4j.Logger;
+import lombok.extern.slf4j.Slf4j;
 import ru.namibios.bdofishbot.bot.Stats;
 import ru.namibios.bdofishbot.bot.service.StatusService;
 import ru.namibios.bdofishbot.bot.status.StatusCut;
@@ -9,10 +9,8 @@ import ru.namibios.bdofishbot.cli.Application;
 import ru.namibios.bdofishbot.cli.config.Message;
 import ru.namibios.bdofishbot.utils.ExceptionUtils;
 
+@Slf4j
 public class StatusCutState extends State {
-
-	private static final Logger LOG = Logger.getLogger(StatusCutState.class);
-
 	private StatusService<StatusCutTemplate> statusService;
 	private final Stats stats;
 
@@ -31,12 +29,12 @@ public class StatusCutState extends State {
 
 		stats.initStatusCutStart();
 
-		LOG.info("Check status cut fish");
+		log.info("Check status cut fish");
 	}
 
 	@Override
 	public void onInterrupt() {
-		LOG.info("Status not identified... Go to FilterLoot..");
+		log.info("Status not identified... Go to FilterLoot..");
 		fishBot.setState(new FilterLootState(fishBot));
 	}
 
@@ -52,17 +50,17 @@ public class StatusCutState extends State {
 
 			switch ( status ) {
 				case PERFECT:{
-					LOG.info("PERFECT. Go filter loot..");
+					log.info("PERFECT. Go filter loot..");
 					fishBot.setState(new FilterLootState(fishBot));
 					break;
 				}
 				case GOOD: {
-					LOG.info("GOOD. Go parse captcha");
+					log.info("GOOD. Go parse captcha");
 					fishBot.setState(new CaptchaState(fishBot));
 					break;
 				}
 				case BAD: {
-					LOG.info("BAD. Back to start...");
+					log.info("BAD. Back to start...");
 					fishBot.setState(new StartFishState(fishBot));
 					break;
 				}
@@ -71,8 +69,8 @@ public class StatusCutState extends State {
 			stats.initStatusCutEndAndStatus(status.name());
 
 		} catch (Exception e) {
-			LOG.info(String.format(Message.LOG_FORMAT_ERROR, e));
-			LOG.error(ExceptionUtils.getString(e));
+			log.info(String.format(Message.LOG_FORMAT_ERROR, e));
+			log.error(ExceptionUtils.getString(e));
 			
 			fishBot.setState(new CaptchaState(fishBot));
 		}

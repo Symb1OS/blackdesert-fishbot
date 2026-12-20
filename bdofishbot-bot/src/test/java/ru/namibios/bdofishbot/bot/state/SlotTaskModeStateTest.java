@@ -4,10 +4,8 @@ import org.junit.Before;
 import org.junit.Ignore;
 import org.junit.Test;
 import org.junit.runner.RunWith;
-import org.mockito.InjectMocks;
 import org.mockito.Mock;
-import org.mockito.MockitoAnnotations;
-import org.mockito.runners.MockitoJUnitRunner;
+import org.mockito.junit.MockitoJUnitRunner;
 import ru.namibios.bdofishbot.bot.command.Command;
 import ru.namibios.bdofishbot.bot.service.SlotService;
 import ru.namibios.bdofishbot.bot.service.input.InputService;
@@ -15,7 +13,7 @@ import ru.namibios.bdofishbot.cli.Application;
 
 import java.io.IOException;
 
-import static org.mockito.Matchers.any;
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
 
 @RunWith(MockitoJUnitRunner.class)
@@ -30,12 +28,13 @@ public class SlotTaskModeStateTest {
     @Mock
     private SlotService slotService;
 
-    @InjectMocks
     private SlotTaskModeState slotTaskModeState;
 
     @Before
     public void setUp() throws Exception {
-        MockitoAnnotations.initMocks(this);
+        when(fishBot.getInputService()).thenReturn(inputService);
+        when(fishBot.getSlotService()).thenReturn(slotService);
+        slotTaskModeState = new SlotTaskModeState(fishBot);
     }
 
     @Test

@@ -1,6 +1,6 @@
 package ru.namibios.bdofishbot.bot.state;
 
-import org.apache.log4j.Logger;
+import lombok.extern.slf4j.Slf4j;
 import ru.namibios.bdofishbot.bot.Slot;
 import ru.namibios.bdofishbot.bot.command.DebufStatus;
 import ru.namibios.bdofishbot.bot.service.input.InputService;
@@ -10,10 +10,8 @@ import ru.namibios.bdofishbot.utils.ExceptionUtils;
 
 import java.awt.*;
 
+@Slf4j
 public class DebufState extends State {
-
-    private static final Logger LOG = Logger.getLogger(DebufState.class);
-
     public DebufState(FishBot fishBot) {
         super(fishBot);
 
@@ -39,7 +37,7 @@ public class DebufState extends State {
     @Override
     public boolean onPremium() {
         if (!Application.getUser().isPremium()) {
-            LOG.info("Use slots/tasks available only for premium user");
+            log.info("Use slots/tasks available only for premium user");
             return false;
         }
 
@@ -55,7 +53,7 @@ public class DebufState extends State {
             if (!key.isEmpty()) {
 
                 Debuf debuf = Debuf.valueOf(key);
-                LOG.debug("Detected debuff " + debuf);
+                log.debug("Detected debuff " + debuf);
 
                 Slot slot;
                 switch (debuf) {
@@ -76,7 +74,7 @@ public class DebufState extends State {
             }
 
         } catch (Exception e) {
-            LOG.error(ExceptionUtils.getString(e));
+            log.error(ExceptionUtils.getString(e));
         }
 
         fishBot.setState(new SlotTaskModeState(fishBot));

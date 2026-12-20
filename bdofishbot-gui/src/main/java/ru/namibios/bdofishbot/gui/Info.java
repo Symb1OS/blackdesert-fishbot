@@ -1,6 +1,6 @@
 package ru.namibios.bdofishbot.gui;
 
-import org.apache.log4j.Logger;
+import lombok.extern.slf4j.Slf4j;
 import ru.namibios.bdofishbot.bot.service.HttpService;
 import ru.namibios.bdofishbot.gui.view.RootView;
 import ru.namibios.bdofishbot.utils.ExceptionUtils;
@@ -10,10 +10,8 @@ import java.awt.event.WindowAdapter;
 import java.awt.event.WindowEvent;
 import java.io.IOException;
 
+@Slf4j
 public class Info extends WindowAdapter {
-
-    private static final Logger LOG = Logger.getLogger(Info.class);
-
     private RootView rootView;
 
     public Info(RootView rootView) {
@@ -28,7 +26,7 @@ public class Info extends WindowAdapter {
             return httpService.getInfo();
 
         } catch (IOException e) {
-            LOG.error(ExceptionUtils.getString(e));
+            log.error(ExceptionUtils.getString(e));
         }
 
         return null;
@@ -44,7 +42,7 @@ public class Info extends WindowAdapter {
         @Override
         public void run() {
 
-            LOG.debug("Task info");
+            log.debug("Task info");
 
             String info = getInfo();
             if (info != null && !info.isEmpty()){

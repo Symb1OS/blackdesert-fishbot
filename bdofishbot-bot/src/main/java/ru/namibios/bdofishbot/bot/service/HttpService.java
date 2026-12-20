@@ -22,7 +22,7 @@ import org.apache.http.impl.client.HttpClients;
 import org.apache.http.message.BasicHeader;
 import org.apache.http.message.BasicNameValuePair;
 import org.apache.http.util.EntityUtils;
-import org.apache.log4j.Logger;
+import lombok.extern.slf4j.Slf4j;
 import ru.namibios.bdofishbot.bot.Screen;
 import ru.namibios.bdofishbot.bot.Stats;
 import ru.namibios.bdofishbot.bot.command.ShortCommand;
@@ -55,10 +55,8 @@ import java.util.UUID;
 import static ru.namibios.bdofishbot.cli.config.Message.SERVER_NOT_AVAILABLE;
 import static ru.namibios.bdofishbot.cli.config.Message.SERVER_RESPONSE_TIMEOUT;
 
+@Slf4j
 public class HttpService {
-
-    private static final Logger LOG = Logger.getLogger(HttpService.class);
-	
 	private static final String TELEGRAM_ALARMER_URL = "https://alarmerbot.ru";
 
 	private static final String TELEGRAM_MESSAGE_URL = "https://%s/fishingserver/message";
@@ -107,7 +105,7 @@ public class HttpService {
             ctx.init(new KeyManager[0], new TrustManager[]{new DefaultTrustManager()}, new SecureRandom());
 
         } catch (NoSuchAlgorithmException | KeyManagementException e) {
-            LOG.error(ExceptionUtils.getString(e));
+            log.error(ExceptionUtils.getString(e));
         }
 
         return ctx;
@@ -218,10 +216,10 @@ public class HttpService {
             httpResponse = httpClient.execute(post, context);
 
         } catch (HttpHostConnectException e) {
-            LOG.error(SERVER_NOT_AVAILABLE);
+            log.error(SERVER_NOT_AVAILABLE);
             return ShortCommand.IGNORE.getKey();
         } catch (SocketTimeoutException ste) {
-            LOG.error(SERVER_RESPONSE_TIMEOUT);
+            log.error(SERVER_RESPONSE_TIMEOUT);
             return ShortCommand.IGNORE.getKey();
         }
 
@@ -232,8 +230,8 @@ public class HttpService {
 		    return response;
 		} else {
 
-			LOG.error("Status code: " + statusCode );
-			LOG.error(response);
+			log.error("Status code: " + statusCode );
+			log.error(response);
 
 			return ShortCommand.IGNORE.getKey();
 		}
@@ -339,7 +337,7 @@ public class HttpService {
         HttpResponse httpResponse = httpClient.execute(post);
 
         HttpEntity entity = httpResponse.getEntity();
-        LOG.info(EntityUtils.toString(entity));
+        log.info(EntityUtils.toString(entity));
 
     }
 
@@ -348,7 +346,7 @@ public class HttpService {
         if (statusCode != HttpStatus.SC_OK) {
 
             String message = EntityUtils.toString(response.getEntity());
-            LOG.error(message);
+            log.error(message);
 
             return false;
 

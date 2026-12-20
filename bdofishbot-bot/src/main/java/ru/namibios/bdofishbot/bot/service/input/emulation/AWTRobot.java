@@ -1,16 +1,14 @@
 package ru.namibios.bdofishbot.bot.service.input.emulation;
 
-import org.apache.log4j.Logger;
+import lombok.extern.slf4j.Slf4j;
 import ru.namibios.bdofishbot.cli.Application;
 import ru.namibios.bdofishbot.utils.DelayUtils;
 
 import java.awt.*;
 import java.util.Random;
 
+@Slf4j
 public class AWTRobot extends AbstractEmulationInput {
-
-    private static final Logger LOG = Logger.getLogger(AWTRobot.class);
-
     private Robot robot;
 
     private Random random = new Random();
@@ -34,10 +32,10 @@ public class AWTRobot extends AbstractEmulationInput {
             int cX = (int) MouseInfo.getPointerInfo().getLocation().getLocation().getX();
             int cY = (int) MouseInfo.getPointerInfo().getLocation().getLocation().getY();
 
-            LOG.debug(String.format("Destination[%s, %s]; Position[%s, %s]", x, y, cX, cY));
+            log.debug(String.format("Destination[%s, %s]; Position[%s, %s]", x, y, cX, cY));
 
             if (cX == x && cY == y) {
-                LOG.debug("Mouse move success");
+                log.debug("Mouse move success");
                 return;
             }
 

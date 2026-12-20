@@ -1,6 +1,7 @@
 package ru.namibios.bdofishbot.bot.template;
 
-import org.apache.log4j.Logger;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import ru.namibios.bdofishbot.bot.ImageParser;
 import ru.namibios.bdofishbot.cli.Application;
 import ru.namibios.bdofishbot.utils.ExceptionUtils;
@@ -14,8 +15,7 @@ public enum ChallengeTemplate implements MatrixTemplate{
 
     SKIP("resources/templates/challenge");
 
-    private final Logger LOG = Logger.getLogger(ChallengeTemplate.class);
-
+    private final Logger log = LoggerFactory.getLogger(getClass());
     private final List<int[][]> templates;
 
     @Override
@@ -29,7 +29,7 @@ public enum ChallengeTemplate implements MatrixTemplate{
 
         File[] filenames = new File(fileFolderName).listFiles();
         if (filenames != null && filenames.length == 0) {
-            LOG.error("Folder is empty: " + fileFolderName);
+            log.error("Folder is empty: " + fileFolderName);
         }
 
         try {
@@ -39,7 +39,7 @@ public enum ChallengeTemplate implements MatrixTemplate{
                     .forEach(templates::add);
 
         } catch (Exception e) {
-            LOG.error(ExceptionUtils.getString(e));
+            log.error(ExceptionUtils.getString(e));
             Application.closeBot(Application.CODE_INIT_CHARS);
         }
 

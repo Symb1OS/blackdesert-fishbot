@@ -1,6 +1,6 @@
 package ru.namibios.bdofishbot.bot.command;
 
-import org.apache.log4j.Logger;
+import lombok.extern.slf4j.Slf4j;
 import ru.namibios.bdofishbot.bot.ImageParser;
 import ru.namibios.bdofishbot.bot.PaletteParser;
 import ru.namibios.bdofishbot.bot.Screen;
@@ -14,9 +14,9 @@ import ru.namibios.bdofishbot.utils.ExceptionUtils;
 
 import java.awt.*;
 
+@Slf4j
 public class Calendar implements Command {
 
-    private final static Logger LOG = Logger.getLogger(Calendar.class);
 
     @Override
     public String getKey() {
@@ -30,7 +30,7 @@ public class Calendar implements Command {
                 parser.parse(PaletteParser.CALENDAR_PALETTE);
                 MatrixTemplate window = parser.getValue();
                 if (window != null) {
-                    LOG.info("Detected " + window);
+                    log.info("Detected " + window);
                     return "Skip_calendar";
                 }
             }
@@ -47,14 +47,14 @@ public class Calendar implements Command {
                 parser.parse(Screen.WHITE);
                 MatrixTemplate nameTemplate = parser.getNameTemplate();
                 if (nameTemplate != null) {
-                    LOG.info("Detected " + nameTemplate);
+                    log.info("Detected " + nameTemplate);
                     return "Skip_calendar";
                 }
             }
 
         } catch (Exception e) {
-            LOG.info(String.format(Message.LOG_FORMAT_ERROR, e));
-            LOG.error(ExceptionUtils.getString(e));
+            log.info(String.format(Message.LOG_FORMAT_ERROR, e));
+            log.error(ExceptionUtils.getString(e));
         }
 
         return "";

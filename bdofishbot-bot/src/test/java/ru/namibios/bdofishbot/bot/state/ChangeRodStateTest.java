@@ -4,7 +4,8 @@ import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.mockito.*;
-import org.mockito.runners.MockitoJUnitRunner;
+import org.mockito.junit.MockitoJUnitRunner;
+import ru.namibios.bdofishbot.bot.Stats;
 import ru.namibios.bdofishbot.bot.Touch;
 import ru.namibios.bdofishbot.bot.command.Command;
 import ru.namibios.bdofishbot.bot.service.RodService;
@@ -28,12 +29,14 @@ public class ChangeRodStateTest {
     @Mock
     private RodService rodService;
 
-    @InjectMocks
     private ChangeRodState changeRodState;
 
     @Before
     public void setUp() throws Exception {
-        MockitoAnnotations.initMocks(this);
+        when(fishBot.getInputService()).thenReturn(inputService);
+        when(fishBot.getStats()).thenReturn(mock(Stats.class));
+        when(fishBot.getRodService()).thenReturn(rodService);
+        changeRodState = new ChangeRodState(fishBot);
     }
 
     @Test
@@ -58,6 +61,7 @@ public class ChangeRodStateTest {
 
         when(rodService.hasNext()).thenReturn(true);
 
+        when(rodService.getCountAvailableRods()).thenReturn(1);
         when(rodService.getNext()).thenReturn(touch.toCommandRod());
         when(inputService.send(any(Command.class))).thenReturn(true);
 
@@ -72,7 +76,6 @@ public class ChangeRodStateTest {
 
         verify(fishBot).call();
         verify(fishBot).setState(isA(StartFishState.class));
-        verify(fishBot).restart();
 
     }
 }

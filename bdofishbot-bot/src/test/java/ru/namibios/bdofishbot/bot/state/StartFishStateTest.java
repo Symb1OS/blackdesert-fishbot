@@ -3,11 +3,10 @@ package ru.namibios.bdofishbot.bot.state;
 import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
-import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.Mockito;
-import org.mockito.MockitoAnnotations;
-import org.mockito.runners.MockitoJUnitRunner;
+import org.mockito.junit.MockitoJUnitRunner;
+import ru.namibios.bdofishbot.bot.Stats;
 import ru.namibios.bdofishbot.bot.command.Command;
 import ru.namibios.bdofishbot.bot.service.PauseService;
 import ru.namibios.bdofishbot.bot.service.input.InputService;
@@ -15,8 +14,10 @@ import ru.namibios.bdofishbot.cli.Application;
 
 import java.io.IOException;
 
-import static org.mockito.Matchers.any;
-import static org.mockito.Matchers.isA;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.isA;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
 
 @RunWith(MockitoJUnitRunner.class)
 public class StartFishStateTest {
@@ -30,14 +31,14 @@ public class StartFishStateTest {
     @Mock
     private PauseService pauseService;
 
-    @InjectMocks
     private StartFishState startFishState;
 
     @Before
     public void setUp() {
-
-        MockitoAnnotations.initMocks(this);
-
+        when(fishBot.getInputService()).thenReturn(inputService);
+        when(fishBot.getPauseService()).thenReturn(pauseService);
+        when(fishBot.getStats()).thenReturn(mock(Stats.class));
+        startFishState = new StartFishState(fishBot);
     }
 
     @Test

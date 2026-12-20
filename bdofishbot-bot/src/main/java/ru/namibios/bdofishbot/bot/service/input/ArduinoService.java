@@ -1,7 +1,7 @@
 package ru.namibios.bdofishbot.bot.service.input;
 
 import com.fazecast.jSerialComm.SerialPort;
-import org.apache.log4j.Logger;
+import lombok.extern.slf4j.Slf4j;
 import ru.namibios.bdofishbot.bot.Timer;
 import ru.namibios.bdofishbot.bot.command.Command;
 import ru.namibios.bdofishbot.cli.Application;
@@ -9,10 +9,8 @@ import ru.namibios.bdofishbot.cli.Application;
 import java.io.IOException;
 import java.io.PrintWriter;
 
+@Slf4j
 public class ArduinoService implements InputService{
-
-    private static final Logger LOG = Logger.getLogger(ArduinoService.class);
-
     private static final String COMPLETE_COMMAND = "END";
 
     private SerialPort serialPort;
@@ -23,11 +21,11 @@ public class ArduinoService implements InputService{
         serialPort.setComPortTimeouts(SerialPort.TIMEOUT_SCANNER, 0, 0);
 
         if (!serialPort.openPort()) {
-            LOG.info("Port is closed. Check your port in settings or change the mode work");
+            log.info("Port is closed. Check your port in settings or change the mode work");
             Application.closeBot(Application.CODE_CLOSE_COM_PORT);
         }
 
-        LOG.info("Port is open..");
+        log.info("Port is open..");
     }
 
     private boolean isComplete() throws IOException {
@@ -46,19 +44,19 @@ public class ArduinoService implements InputService{
 
                     String callback = new String(array);
 
-                    LOG.debug("Reading " + read + " bytes: " + callback);
+                    log.debug("Reading " + read + " bytes: " + callback);
 
                     return callback.equals(COMPLETE_COMMAND);
 
                 }
 
             } else {
-                LOG.error("Port is closed. Check you port in settings");
+                log.error("Port is closed. Check you port in settings");
                 return  false;
             }
         }
 
-        LOG.debug("Time is over");
+        log.debug("Time is over");
 
         return false;
     }
@@ -71,7 +69,7 @@ public class ArduinoService implements InputService{
             output.println(message);
             output.flush();
 
-            LOG.info("Send message[" + message.length() + "]: " + message);
+            log.info("Send message[" + message.length() + "]: " + message);
 
             return isComplete();
         }

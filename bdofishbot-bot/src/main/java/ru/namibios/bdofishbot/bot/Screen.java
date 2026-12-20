@@ -1,6 +1,6 @@
 package ru.namibios.bdofishbot.bot;
 
-import org.apache.log4j.Logger;
+import lombok.extern.slf4j.Slf4j;
 import ru.namibios.bdofishbot.cli.Application;
 import ru.namibios.bdofishbot.cli.config.Path;
 import ru.namibios.bdofishbot.utils.DateUtils;
@@ -16,9 +16,9 @@ import java.nio.file.Paths;
 import java.util.ArrayList;
 import java.util.List;
 
+@Slf4j
 public class Screen {
 	
-	private final static Logger logger = Logger.getLogger(Screen.class);
 
 	public static final Color WHITE = new Color(120,120,120);
 	public static final Color LIGHT_GRAY = new Color(100,100,100);
@@ -97,7 +97,7 @@ public class Screen {
 	}
 
 	public void clearNoise(int iteration) throws AWTException {
-		logger.info("Cleaning captcha...");
+		log.info("Cleaning captcha...");
 		int cnt = 0;
 		while(cnt < iteration){
 			BufferedImage noiseImage = new Screen(Application.getInstance().CAPTCHA()).getScreenShot();
@@ -105,7 +105,7 @@ public class Screen {
 			cnt++;
 		}
 		screenShot = noise.clear();
-		logger.info("Cleaning ended...");
+		log.info("Cleaning ended...");
 	}
 
 	private void makeGray(){
@@ -133,7 +133,7 @@ public class Screen {
 			ImageIO.write(screenShot, "jpg", new File(Path.DEBUG + DateUtils.getYYYY_MM_DD_HH_MM_SS_S() + ".jpg"));
 
 		} catch (IOException e) {
-			logger.error("Exception " + e);
+			log.error("Exception " + e);
 		}
 	}
 
@@ -142,7 +142,7 @@ public class Screen {
 			try {
 				ImageIO.write(screenShot, "jpg", new File(folder + name + ".jpg"));
 			} catch (IOException e) {
-				logger.error("Exception " + e);
+				log.error("Exception " + e);
 			}
 		}
 	}
@@ -158,7 +158,7 @@ public class Screen {
 			ImageIO.write(screenShot, "jpg", file);
 
         } catch (IOException e) {
-			logger.error("Exception " + e);
+			log.error("Exception " + e);
 		}
     }
 	

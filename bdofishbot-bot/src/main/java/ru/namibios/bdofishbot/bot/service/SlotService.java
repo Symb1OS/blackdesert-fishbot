@@ -1,6 +1,6 @@
 package ru.namibios.bdofishbot.bot.service;
 
-import org.apache.log4j.Logger;
+import lombok.extern.slf4j.Slf4j;
 import ru.namibios.bdofishbot.bot.Slot;
 
 import java.util.ArrayList;
@@ -8,10 +8,8 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
 
+@Slf4j
 public class SlotService {
-
-    private static final Logger LOG = Logger.getLogger(SlotService.class);
-
     private List<Slot> slotList;
 
     public SlotService(List<Slot> slots) {

@@ -1,6 +1,6 @@
 package ru.namibios.bdofishbot.bot.command;
 
-import org.apache.log4j.Logger;
+import lombok.extern.slf4j.Slf4j;
 import ru.namibios.bdofishbot.bot.ImageParser;
 import ru.namibios.bdofishbot.bot.Screen;
 import ru.namibios.bdofishbot.bot.template.MarkTemplate;
@@ -9,9 +9,9 @@ import ru.namibios.bdofishbot.cli.Application;
 import ru.namibios.bdofishbot.cli.config.Message;
 import ru.namibios.bdofishbot.utils.ExceptionUtils;
 
+@Slf4j
 public class Mark implements Command {
 
-    private final static Logger LOG = Logger.getLogger(Mark.class);
 
     @Override
     public String getKey() {
@@ -28,8 +28,8 @@ public class Mark implements Command {
             }
 
         } catch (Exception e) {
-            LOG.info(String.format(Message.LOG_FORMAT_ERROR, e));
-            LOG.error(ExceptionUtils.getString(e));
+            log.info(String.format(Message.LOG_FORMAT_ERROR, e));
+            log.error(ExceptionUtils.getString(e));
         }
 
         return ShortCommand.IGNORE.getKey();

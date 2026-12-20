@@ -1,6 +1,6 @@
 package ru.namibios.bdofishbot.bot;
 
-import org.apache.log4j.Logger;
+import lombok.extern.slf4j.Slf4j;
 import ru.namibios.bdofishbot.bot.template.MatrixTemplate;
 import ru.namibios.bdofishbot.cli.Application;
 
@@ -8,10 +8,8 @@ import java.awt.*;
 import java.awt.image.BufferedImage;
 import java.util.List;
 
+@Slf4j
 public class PaletteParser {
-
-    private static final Logger LOG = Logger.getLogger(PaletteParser.class);
-
     private int[][] screenMatrix;
 
     private BufferedImage screenShot;
@@ -118,7 +116,7 @@ public class PaletteParser {
                     continue;
                 }
                 double coef = getCoef(template, screenMatrix);
-                LOG.debug("coef = " + coef);
+                log.debug("coef = " + coef);
                 if (coef > maxCoef) {
                     maxCoef = coef;
                     max = matrixTemplate;

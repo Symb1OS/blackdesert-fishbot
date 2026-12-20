@@ -1,6 +1,6 @@
 package ru.namibios.bdofishbot.cli.config;
 
-import org.apache.log4j.Logger;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.messaging.simp.stomp.StompCommand;
 import org.springframework.messaging.simp.stomp.StompHeaders;
 import org.springframework.messaging.simp.stomp.StompSession;
@@ -17,10 +17,8 @@ import java.awt.image.BufferedImage;
 import java.io.IOException;
 import java.lang.reflect.Type;
 
+@Slf4j
 public class TelegramHandler extends StompSessionHandlerAdapter {
-
-    private static final Logger LOG = Logger.getLogger(TelegramHandler.class);
-
     private final JButton buttonStart;
     private final JButton buttonStop;
 
@@ -36,7 +34,7 @@ public class TelegramHandler extends StompSessionHandlerAdapter {
 
     @Override
     public void afterConnected(StompSession session, StompHeaders connectedHeaders) {
-        LOG.debug("New session established : " + session.getSessionId());
+        log.debug("New session established : " + session.getSessionId());
 
         session.subscribe("/hash/topic/reg", this);
         session.subscribe("/hash/topic/commands", this);
@@ -50,7 +48,7 @@ public class TelegramHandler extends StompSessionHandlerAdapter {
 
     @Override
     public void handleException(StompSession session, StompCommand command, StompHeaders headers, byte[] payload, Throwable exception) {
-        LOG.error("Got an exception", exception);
+        log.error("Got an exception", exception);
     }
 
     @Override
@@ -63,16 +61,16 @@ public class TelegramHandler extends StompSessionHandlerAdapter {
 
         RemoteMessage msg = (RemoteMessage) payload;
 
-        LOG.debug("Received:" + msg);
+        log.debug("Received:" + msg);
 
         if (msg.getText() != null) {
-            LOG.info(msg.getText());
+            log.info(msg.getText());
         }
 
         if (msg.getRemoteCommand() != null) {
             switch (msg.getRemoteCommand()) {
                 case "SCREEN":
-                    LOG.info("Get screenshot..");
+                    log.info("Get screenshot..");
 
                     try {
 
@@ -80,13 +78,13 @@ public class TelegramHandler extends StompSessionHandlerAdapter {
                         httpService.sendTelegramPhoto(Application.getInstance().TELEGRAM_KEY(), ImageUtils.imageToBytes(screen));
 
                     } catch (IOException e) {
-                        LOG.error(ExceptionUtils.getString(e));
+                        log.error(ExceptionUtils.getString(e));
                     }
 
                     break;
 
                 case "START":
-                    LOG.info("Starting fishing bot..");
+                    log.info("Starting fishing bot..");
 
                     buttonStart.doClick();
 
@@ -95,13 +93,13 @@ public class TelegramHandler extends StompSessionHandlerAdapter {
                         httpService.sendTelegramMessage(Application.getInstance().TELEGRAM_KEY(), "Bot starting..");
 
                     } catch (IOException e) {
-                        LOG.error(ExceptionUtils.getString(e));
+                        log.error(ExceptionUtils.getString(e));
                     }
 
                     break;
 
                 case "STOP":
-                    LOG.info("Stopping fishing bot");
+                    log.info("Stopping fishing bot");
 
                     buttonStop.doClick();
 
@@ -110,7 +108,7 @@ public class TelegramHandler extends StompSessionHandlerAdapter {
                         httpService.sendTelegramMessage(Application.getInstance().TELEGRAM_KEY(), "Bot stopping..");
 
                     } catch (IOException e) {
-                        LOG.error(ExceptionUtils.getString(e));
+                        log.error(ExceptionUtils.getString(e));
                     }
 
                     break;
@@ -120,21 +118,21 @@ public class TelegramHandler extends StompSessionHandlerAdapter {
                     break;
 
                 case "INVENTORY":
-                    LOG.info("Get screen inventory");
+                    log.info("Get screen inventory");
 
                     SideTaskContainer.getInstance().add(SideTaskContainer.Task.INVENTORY);
 
                     break;
 
                 case "SKIP_CALENDAR":
-                    LOG.info("Skip calendar");
+                    log.info("Skip calendar");
 
                     SideTaskContainer.getInstance().add(SideTaskContainer.Task.SKIP_CALENDAR);
 
                     break;
 
                 case "UPTIME":
-                    LOG.info("Get uptime");
+                    log.info("Get uptime");
 
                     SideTaskContainer.getInstance().add(SideTaskContainer.Task.UPTIME);
 

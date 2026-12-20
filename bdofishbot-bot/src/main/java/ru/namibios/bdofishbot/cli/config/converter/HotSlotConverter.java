@@ -1,15 +1,13 @@
 package ru.namibios.bdofishbot.cli.config.converter;
 
 import org.aeonbits.owner.Converter;
-import org.apache.log4j.Logger;
+import lombok.extern.slf4j.Slf4j;
 import ru.namibios.bdofishbot.bot.HotSlot;
 
 import java.lang.reflect.Method;
 
+@Slf4j
 public class HotSlotConverter implements Converter<HotSlot> {
-
-    private static final Logger LOG = Logger.getLogger(HotSlotConverter.class);
-
     private HotSlot getSlot(String [] params){
 
         HotSlot hotSlot = new HotSlot();
@@ -115,7 +113,7 @@ public class HotSlotConverter implements Converter<HotSlot> {
             case 8: hotSlot = getSmartTaskWithRandomPause(split); break;
 
             default: {
-                LOG.error("Unknown constructor. Check: " + input);
+                log.error("Unknown constructor. Check: " + input);
                 hotSlot = null;
             }
         }

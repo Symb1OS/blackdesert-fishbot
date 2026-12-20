@@ -1,7 +1,7 @@
 package ru.namibios.bdofishbot.cli.config;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
-import org.apache.log4j.Logger;
+import lombok.extern.slf4j.Slf4j;
 import ru.namibios.bdofishbot.utils.AppUtils;
 import ru.namibios.bdofishbot.utils.ExceptionUtils;
 
@@ -12,10 +12,8 @@ import java.nio.file.Files;
 import java.nio.file.Paths;
 import java.util.Date;
 
+@Slf4j
 public class User {
-
-    private static final Logger LOG = Logger.getLogger(User.class);
-
     private boolean premium;
     private Date premiumStart;
     private Date premiumEnd;
@@ -84,12 +82,12 @@ public class User {
         try {
 
             if (!Files.exists(Paths.get(home))) {
-                LOG.debug("hash saved..");
+                log.debug("hash saved..");
                 Files.write(Paths.get(home), hash.getBytes());
             }
 
         } catch (IOException e) {
-            LOG.error(ExceptionUtils.getString(e));
+            log.error(ExceptionUtils.getString(e));
         }
 
     }
@@ -103,12 +101,12 @@ public class User {
             String home = System.getProperty("user.home") + "/fishbotkey";
             if (Files.exists(Paths.get(home))) {
                 try {
-                    LOG.debug("Load hash");
+                    log.debug("Load hash");
                     hash = Files.readAllLines(Paths.get(home)).get(0);
                     return hash;
 
                 } catch (IOException e) {
-                    LOG.error(ExceptionUtils.getString(e));
+                    log.error(ExceptionUtils.getString(e));
                 }
             }
 

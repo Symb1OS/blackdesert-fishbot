@@ -1,6 +1,6 @@
 package ru.namibios.bdofishbot.bot.state;
 
-import org.apache.log4j.Logger;
+import lombok.extern.slf4j.Slf4j;
 import ru.namibios.bdofishbot.bot.command.Command;
 import ru.namibios.bdofishbot.bot.command.WaitFish;
 import ru.namibios.bdofishbot.bot.service.SlotService;
@@ -8,10 +8,8 @@ import ru.namibios.bdofishbot.cli.Application;
 import ru.namibios.bdofishbot.cli.config.Message;
 import ru.namibios.bdofishbot.utils.ExceptionUtils;
 
+@Slf4j
 public class AfkFishState extends State {
-
-    private static final Logger LOG = Logger.getLogger(AfkFishState.class);
-
     private final SlotService slotService;
 
     public AfkFishState(FishBot fishBot) {
@@ -26,7 +24,7 @@ public class AfkFishState extends State {
     @Override
     public boolean onPremium() {
         if (!Application.getUser().isPremium()) {
-            LOG.info("Use slots/tasks available only for premium user");
+            log.info("Use slots/tasks available only for premium user");
             return false;
         }
 
@@ -48,7 +46,7 @@ public class AfkFishState extends State {
             }
 
             if (slotService.isReady()) {
-                LOG.info("Slot ready.. Use");
+                log.info("Slot ready.. Use");
 
                 fishBot.call();
 
@@ -57,8 +55,8 @@ public class AfkFishState extends State {
             }
 
         } catch (Exception e) {
-            LOG.info(String.format(Message.LOG_FORMAT_ERROR, e));
-            LOG.error(ExceptionUtils.getString(e));
+            log.info(String.format(Message.LOG_FORMAT_ERROR, e));
+            log.error(ExceptionUtils.getString(e));
         }
 
     }

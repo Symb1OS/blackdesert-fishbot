@@ -1,16 +1,14 @@
 package ru.namibios.bdofishbot.bot.service;
 
-import org.apache.log4j.Logger;
+import lombok.extern.slf4j.Slf4j;
 import ru.namibios.bdofishbot.bot.Touch;
 import ru.namibios.bdofishbot.cli.Application;
 
 import java.util.ArrayList;
 import java.util.List;
 
+@Slf4j
 public class RodService {
-
-    private static final Logger LOG = Logger.getLogger(RodService.class);
-
     public static final int MAX_RODS = 16;
     public static final int LENGTH_ROW_INVENTORY = 8;
 
@@ -20,7 +18,7 @@ public class RodService {
 
     public RodService(int count) {
 
-        LOG.debug("Fishing rods count: " + count);
+        log.debug("Fishing rods count: " + count);
         if(count > MAX_RODS){
             throw new IllegalArgumentException("Rod count " + count + ". Max rod count = " + MAX_RODS);
         }

@@ -1,6 +1,6 @@
 package ru.namibios.bdofishbot.bot.command;
 
-import org.apache.log4j.Logger;
+import lombok.extern.slf4j.Slf4j;
 import ru.namibios.bdofishbot.bot.Screen;
 import ru.namibios.bdofishbot.bot.service.HttpService;
 import ru.namibios.bdofishbot.cli.Application;
@@ -11,9 +11,9 @@ import ru.namibios.bdofishbot.utils.ImageUtils;
 
 import java.awt.*;
 
+@Slf4j
 public class Captcha implements Command{
 
-	private final static Logger LOG = Logger.getLogger(Captcha.class);
 
 	public static final String REGEX = "[awsd]{0,10}";
 
@@ -52,8 +52,8 @@ public class Captcha implements Command{
 			key = http.parseByteCaptcha(filename, ImageUtils.imageToBytes(screen.getScreenShot()));
 
 		} catch (Exception e) {
-			LOG.info(String.format(Message.LOG_FORMAT_ERROR, e));
-			LOG.error(ExceptionUtils.getString(e));
+			log.info(String.format(Message.LOG_FORMAT_ERROR, e));
+			log.error(ExceptionUtils.getString(e));
 		}
 
 		return key.replaceAll("\"", "").replaceAll("\n", "");

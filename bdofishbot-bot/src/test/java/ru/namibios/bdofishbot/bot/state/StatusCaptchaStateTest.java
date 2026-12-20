@@ -1,12 +1,13 @@
 package ru.namibios.bdofishbot.bot.state;
 
+import org.junit.Assert;
 import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
-import org.mockito.InjectMocks;
 import org.mockito.Mock;
-import org.mockito.MockitoAnnotations;
-import org.mockito.runners.MockitoJUnitRunner;
+import org.mockito.junit.MockitoJUnitRunner;
+import ru.namibios.bdofishbot.bot.Stats;
+import ru.namibios.bdofishbot.bot.Timer;
 import ru.namibios.bdofishbot.bot.service.HttpService;
 import ru.namibios.bdofishbot.bot.service.StatusService;
 import ru.namibios.bdofishbot.bot.status.Status;
@@ -15,6 +16,8 @@ import ru.namibios.bdofishbot.cli.Application;
 
 import java.io.IOException;
 
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.isA;
 import static org.mockito.Mockito.*;
 
 @RunWith(MockitoJUnitRunner.class)
@@ -29,13 +32,19 @@ public class StatusCaptchaStateTest {
     @Mock
     private HttpService httpService;
 
-    @InjectMocks
     private StatusCaptchaState statusCaptchaState;
 
     @Before
-    public void setUp(){
-
-        MockitoAnnotations.initMocks(this);
+    public void setUp() throws Exception {
+        when(fishBot.getInputService()).thenReturn(null);
+        when(fishBot.getStats()).thenReturn(mock(Stats.class));
+        statusCaptchaState = new StatusCaptchaState(fishBot, "file");
+        java.lang.reflect.Field statusField = StatusCaptchaState.class.getDeclaredField("statusService");
+        statusField.setAccessible(true);
+        statusField.set(statusCaptchaState, statusService);
+        java.lang.reflect.Field httpField = StatusCaptchaState.class.getDeclaredField("httpService");
+        httpField.setAccessible(true);
+        httpField.set(statusCaptchaState, httpService);
     }
 
 /*    @Test
@@ -67,18 +76,28 @@ public class StatusCaptchaStateTest {
     }
 
     @Test
-    public void testOverflow() {
+    public void testTransitionsToFilterLootWhenParsingTimeoutIsOver() throws Exception {
 
-        int overflow = Application.getInstance().STATE_STATUS_CAPTCHA_OVERFLOW() + 1;
+        long maxTime = Application.getInstance().STATE_STATUS_CAPTCHA_MAX_TIME();
 
         when(statusService.getTemplate(any(Status.class))).thenReturn(null);
 
-        for (int i = 0; i < overflow; i++) {
-            statusCaptchaState.onStep();
-        }
+        Timer expiredTimer = new Timer() {
+            @Override
+            public boolean isOver(long period) {
+                return true;
+            }
+        };
+        java.lang.reflect.Field timerField = State.class.getDeclaredField("timer");
+        timerField.setAccessible(true);
+        timerField.set(statusCaptchaState, expiredTimer);
 
-        verify(statusService, times(overflow)).getTemplate(isA(Status.class));
-        verify(fishBot, atLeastOnce()).setState(isA(FilterLootState.class));
+        statusCaptchaState.onStep();
+
+        verify(statusService).getTemplate(isA(Status.class));
+        verify(fishBot).setState(isA(FilterLootState.class));
+        verify(fishBot, never()).setState(isA(StartFishState.class));
+        Assert.assertTrue("Configured captcha timeout must be positive", maxTime > 0);
     }
 
     @Test

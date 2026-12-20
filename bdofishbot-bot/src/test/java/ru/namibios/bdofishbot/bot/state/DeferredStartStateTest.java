@@ -3,15 +3,13 @@ package ru.namibios.bdofishbot.bot.state;
 import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
-import org.mockito.InjectMocks;
 import org.mockito.Mock;
-import org.mockito.MockitoAnnotations;
-import org.mockito.runners.MockitoJUnitRunner;
+import org.mockito.junit.MockitoJUnitRunner;
 import ru.namibios.bdofishbot.bot.Timer;
 import ru.namibios.bdofishbot.cli.Application;
 
-import static org.mockito.Matchers.anyLong;
-import static org.mockito.Matchers.isA;
+import static org.mockito.ArgumentMatchers.anyLong;
+import static org.mockito.ArgumentMatchers.isA;
 import static org.mockito.Mockito.*;
 
 @RunWith(MockitoJUnitRunner.class)
@@ -23,12 +21,15 @@ public class DeferredStartStateTest {
     @Mock
     private Timer timer;
 
-    @InjectMocks
     private DeferredStartState deferredStartState;
 
     @Before
     public void setUp() throws Exception {
-        MockitoAnnotations.initMocks(this);
+        when(fishBot.getInputService()).thenReturn(null);
+        deferredStartState = new DeferredStartState(fishBot);
+        java.lang.reflect.Field field = DeferredStartState.class.getSuperclass().getDeclaredField("timer");
+        field.setAccessible(true);
+        field.set(deferredStartState, timer);
     }
 
     @Test
@@ -49,7 +50,6 @@ public class DeferredStartStateTest {
     public void testStartInactive() {
 
         Application.getInstance().setProperty("bot.autouse.start", "false, 0, Start");
-        when(timer.isOver(anyLong())).thenReturn(false);
 
         deferredStartState.onStep();
 

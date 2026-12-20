@@ -1,6 +1,6 @@
 package ru.namibios.bdofishbot.bot.state;
 
-import org.apache.log4j.Logger;
+import lombok.extern.slf4j.Slf4j;
 import ru.namibios.bdofishbot.bot.Stats;
 import ru.namibios.bdofishbot.bot.command.Captcha;
 import ru.namibios.bdofishbot.bot.command.Command;
@@ -10,10 +10,8 @@ import ru.namibios.bdofishbot.utils.ExceptionUtils;
 
 import java.util.Date;
 
+@Slf4j
 public class CaptchaState extends State {
-
-    private static final Logger LOG = Logger.getLogger(CaptchaState.class);
-
     private final String name;
 	private Command captcha;
 	private final Stats stats;
@@ -35,25 +33,25 @@ public class CaptchaState extends State {
 	@Override
 	public void onStep() {
 	
-		LOG.info("Parsing captcha...");
+		log.info("Parsing captcha...");
 		
 		try {
 
 			String key = captcha.getKey();
 
 			if (!key.matches(Captcha.REGEX)) {
-				LOG.error(key);
+				log.error(key);
 				fishBot.setRunned(false);
 				return;
 			}
 
 			if (inputService.send(() -> key)){
-				LOG.info("Go check status parsing captcha...");
+				log.info("Go check status parsing captcha...");
 				stats.setRecognizedCaptcha(true);
 				fishBot.setState(new StatusCaptchaState(fishBot, name));
 			}
 			else {
-				LOG.info("Captcha is not recognized. Return to start...");
+				log.info("Captcha is not recognized. Return to start...");
 				stats.setRecognizedCaptcha(false);
 				fishBot.setState(new StartFishState(fishBot));
 			}
@@ -61,8 +59,8 @@ public class CaptchaState extends State {
 			stats.initCaptchaEnd();
 
 		} catch (Exception e) {
-			LOG.info(String.format(Message.LOG_FORMAT_ERROR, e));
-			LOG.error(ExceptionUtils.getString(e));
+			log.info(String.format(Message.LOG_FORMAT_ERROR, e));
+			log.error(ExceptionUtils.getString(e));
 			
 			fishBot.setState(new StartFishState(fishBot));
 		}

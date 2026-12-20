@@ -1,16 +1,14 @@
 package ru.namibios.bdofishbot.bot.state;
 
-import org.apache.log4j.Logger;
+import lombok.extern.slf4j.Slf4j;
 import ru.namibios.bdofishbot.bot.Stats;
 import ru.namibios.bdofishbot.bot.service.RodService;
 import ru.namibios.bdofishbot.cli.Application;
 import ru.namibios.bdofishbot.cli.config.Message;
 import ru.namibios.bdofishbot.utils.ExceptionUtils;
 
+@Slf4j
 public class ChangeRodState extends State{
-
-	private static final Logger LOG = Logger.getLogger(ChangeRodState.class);
-
 	private RodService rodService;
 	private final Stats stats;
 
@@ -27,7 +25,7 @@ public class ChangeRodState extends State{
 	@Override
 	public boolean onPremium() {
 		if (!Application.getUser().isPremium()) {
-			LOG.info("Change rod available only for premium user");
+			log.info("Change rod available only for premium user");
 			fishBot.setRunned(false);
 			return false;
 		}
@@ -38,17 +36,17 @@ public class ChangeRodState extends State{
 	@Override
 	public void onStep() {
 
-		LOG.info("Start change rod...");
+		log.info("Start change rod...");
 
 		try {
 
 			stats.initChangeRod();
 
-			LOG.info("Checking availability fishing rod..");
+			log.info("Checking availability fishing rod..");
 			if (rodService.hasNext()) {
 
-				LOG.info("New fishing rod found. Use..");
-				LOG.info("Available: " + rodService.getCountAvailableRods() + "/" + RodService.MAX_RODS);
+				log.info("New fishing rod found. Use..");
+				log.info("Available: " + rodService.getCountAvailableRods() + "/" + RodService.MAX_RODS);
 
 				fishBot.call();
 				fishBot.notifyUser("Started change fishing rod. Available: " + rodService.getCountAvailableRods() + "/" + Application.getInstance().COUNT_ROD());
@@ -59,14 +57,14 @@ public class ChangeRodState extends State{
 				fishBot.setState(new StartFishState(fishBot));
 
 			}else {
-				LOG.info("Free fishing rods are locked. Finish work.");
+				log.info("Free fishing rods are locked. Finish work.");
 				fishBot.notifyUser(Message.OUT_RODS);
 				fishBot.setRunned(false);
 			}
 
 		}catch (Exception e) {
-			LOG.info(String.format(Message.LOG_FORMAT_ERROR, e));
-			LOG.error(ExceptionUtils.getString(e));
+			log.info(String.format(Message.LOG_FORMAT_ERROR, e));
+			log.error(ExceptionUtils.getString(e));
 		}
 
 	}

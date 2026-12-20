@@ -34,12 +34,12 @@ More features on [wiki](https://github.com/Symb1OS/blackdesert-fishbot/wiki).
 ### Requirements
 
 - Screen resolution 1920x1080 (full screen or in window without frame)
-- [JDK 13](https://www.oracle.com/technetwork/java/javase/downloads/jdk13-downloads-5672538.html)
+- [JDK 25](https://docs.aws.amazon.com/corretto/latest/corretto-25-ug/downloads-list.html)
 
 
 ### Presets
 
-- Download and install [Java](https://jdk.java.net/java-se-ri/13).
+- Download and install [Java 25](https://docs.aws.amazon.com/corretto/latest/corretto-25-ug/downloads-list.html).
 
 - Download last version [bot](https://github.com/Symb1OS/blackdesert-fishbot/releases/latest).
 

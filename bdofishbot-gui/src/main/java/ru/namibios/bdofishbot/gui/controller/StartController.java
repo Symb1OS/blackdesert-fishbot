@@ -1,6 +1,6 @@
 package ru.namibios.bdofishbot.gui.controller;
 
-import org.apache.log4j.Logger;
+import lombok.extern.slf4j.Slf4j;
 import ru.namibios.bdofishbot.bot.state.FishBot;
 import ru.namibios.bdofishbot.cli.Application;
 import ru.namibios.bdofishbot.cli.Bot;
@@ -13,10 +13,8 @@ import java.awt.event.ActionListener;
 import java.util.concurrent.Executor;
 import java.util.concurrent.Executors;
 
+@Slf4j
 public class StartController implements ActionListener {
-
-    private static final Logger LOG = Logger.getLogger(StartController.class);
-
 	private RootView view;
 
     private Executor executor = Executors.newSingleThreadExecutor();
@@ -32,7 +30,7 @@ public class StartController implements ActionListener {
     }
 
 	private void showMessageDialog(String message) {
-        LOG.info(message);
+        log.info(message);
 		JOptionPane.showMessageDialog(view, message);
 	}
 

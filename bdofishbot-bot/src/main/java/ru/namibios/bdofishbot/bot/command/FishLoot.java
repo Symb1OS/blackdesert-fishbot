@@ -1,6 +1,6 @@
 package ru.namibios.bdofishbot.bot.command;
 
-import org.apache.log4j.Logger;
+import lombok.extern.slf4j.Slf4j;
 import ru.namibios.bdofishbot.bot.*;
 import ru.namibios.bdofishbot.bot.template.Loot;
 import ru.namibios.bdofishbot.bot.template.LootFrame;
@@ -16,9 +16,9 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.stream.Collectors;
 
+@Slf4j
 public class FishLoot implements Command{
 
-	private final static Logger LOG = Logger.getLogger(FishLoot.class);
 
 	private static final String UNKNOWN_INDEX = "-1";
 
@@ -57,7 +57,7 @@ public class FishLoot implements Command{
 	}
 
 	public FishLoot(Stats stats) {
-		LOG.info("Init filter");
+		log.info("Init filter");
 
 		this.stats = stats;
 		Rectangle[] rectangles = Application.getInstance().LOOT_SLOT_LIST();
@@ -83,7 +83,7 @@ public class FishLoot implements Command{
 				return new Screen(fullscreen, rectangle, isGray);
 
 			} catch (IOException e) {
-				LOG.error(ExceptionUtils.getString(e));
+				log.error(ExceptionUtils.getString(e));
 			}
 
 		}
@@ -98,7 +98,7 @@ public class FishLoot implements Command{
             return new Screen(rectangle, gray);
 
         } catch (AWTException e) {
-            LOG.error(ExceptionUtils.getString(e));
+            log.error(ExceptionUtils.getString(e));
         }
 
         return null;
@@ -130,10 +130,10 @@ public class FishLoot implements Command{
 			MatrixTemplate loot = imageParser.getNameTemplate();
 			if (loot == null){
 				double coefWhite = imageParser.getCoefWhite();
-				LOG.debug("Loot cell is not defined. CoefWhite =" + coefWhite);
+				log.debug("Loot cell is not defined. CoefWhite =" + coefWhite);
 
 				if (coefWhite < Application.getInstance().LOOT_EMPTY_COEF()) {
-					LOG.debug("Replaced on empty cell");
+					log.debug("Replaced on empty cell");
 					loot = Loot.EMPTY;
 				}
 			}
@@ -151,7 +151,7 @@ public class FishLoot implements Command{
 				Screen screen = new Screen(Application.getInstance().FULL_SCREEN(), false);
 				screen.saveImage(Path.DEBUG_FILTERLOOT);
 			} catch (AWTException e) {
-				LOG.error(ExceptionUtils.getString(e));
+				log.error(ExceptionUtils.getString(e));
 			}
 		}
 
@@ -173,10 +173,10 @@ public class FishLoot implements Command{
 	public String getKey(){
 		
 		List<MatrixTemplate> loots = getLootIndices();
-		LOG.info("Loot types: " + loots);
+		log.info("Loot types: " + loots);
 
 		List<MatrixTemplate> lootFrames = getLootFrames();
-		LOG.info("Loot frames: " + lootFrames);
+		log.info("Loot frames: " + lootFrames);
 
 		lootStats(loots, lootFrames);
 
@@ -186,17 +186,17 @@ public class FishLoot implements Command{
 		Looter looter = new Looter(loots, lootFrames, isTakeUnknown);
 
 		if(looter.isTakeAll()) {
-			LOG.info("Loot ok. Take all..");
+			log.info("Loot ok. Take all..");
 			return ShortCommand.TAKE.getKey();
 		}
 
         if(looter.isIgnoreAll()) {
-            LOG.info("Trash. Throw out all..");
+            log.info("Trash. Throw out all..");
             return ShortCommand.IGNORE.getKey();
         }
 
         if(looter.isTakeByIndex()) {
-            LOG.info("Take by index");
+            log.info("Take by index");
             String command = "";
             for(LootType type : looter.getLootTypeList()) {
                 if(type.isOk() || type.isConfirm()) {
@@ -205,11 +205,11 @@ public class FishLoot implements Command{
                     command+= type.isOk() ? touch.toCommandLoot() : touch.toCommandConfirmLoot();
                 }
             }
-            LOG.info(command);
+            log.info(command);
             return command;
         }
 		
-		LOG.info("Strategy is not defined. Take..");
+		log.info("Strategy is not defined. Take..");
 		return ShortCommand.TAKE.getKey();
 	}
 

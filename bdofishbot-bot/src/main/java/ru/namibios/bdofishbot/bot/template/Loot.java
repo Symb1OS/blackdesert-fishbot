@@ -1,6 +1,7 @@
 package ru.namibios.bdofishbot.bot.template;
 
-import org.apache.log4j.Logger;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import ru.namibios.bdofishbot.bot.ImageParser;
 import ru.namibios.bdofishbot.bot.Screen;
 import ru.namibios.bdofishbot.utils.ImageUtils;
@@ -20,10 +21,9 @@ public enum  Loot implements MatrixTemplate {
 
 	EMPTY("resources/loot/empty");
 
-	private final List<int[][]> templates;
+    private final Logger log = LoggerFactory.getLogger(getClass());
 
-	private final Logger LOG = Logger.getLogger(Loot.class);
-	
+	private final List<int[][]> templates;
 	public List<int[][]> getTemplates() {
 		return templates;
 	}
@@ -33,7 +33,7 @@ public enum  Loot implements MatrixTemplate {
 
 		File[] files = new File(fileFolderName).listFiles();
 		if (files != null && files.length == 0) {
-			LOG.error("Folder is empty: " + fileFolderName);
+			log.error("Folder is empty: " + fileFolderName);
 			return;
 		}
 

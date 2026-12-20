@@ -1,7 +1,7 @@
 package ru.namibios.bdofishbot.bot.state;
 
 import com.sun.jna.platform.win32.WinDef;
-import org.apache.log4j.Logger;
+import lombok.extern.slf4j.Slf4j;
 import ru.namibios.bdofishbot.bot.Timer;
 import ru.namibios.bdofishbot.bot.service.input.InputService;
 import ru.namibios.bdofishbot.cli.Application;
@@ -9,10 +9,8 @@ import ru.namibios.bdofishbot.cli.config.Message;
 import ru.namibios.bdofishbot.utils.DelayUtils;
 import ru.namibios.bdofishbot.utils.WinAPI;
 
+@Slf4j
 public abstract class State {
-
-    private static final Logger LOG = Logger.getLogger(State.class);
-
     FishBot fishBot;
 	
 	long beforeStart;
@@ -51,7 +49,7 @@ public abstract class State {
 		WinDef.HWND windowGame = WinAPI.findWindow(Application.getInstance().GAME_TITLE());
 		if (windowGame == null) {
 
-			LOG.info("Game client crash");
+			log.info("Game client crash");
 
 			if (Application.getInstance().CRASH_EXIT_BOT()) {
 
@@ -60,7 +58,7 @@ public abstract class State {
 			}
 
 			if (Application.getInstance().CRASH_STOP_BOT()) {
-				LOG.info("Stop bot..");
+				log.info("Stop bot..");
 
 				fishBot.notifyUser(Message.GAME_CLIENT_CRASH_STOP_BOT);
 				fishBot.setRunned(false);

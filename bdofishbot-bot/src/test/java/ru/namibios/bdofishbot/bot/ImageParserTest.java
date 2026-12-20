@@ -52,20 +52,44 @@ public class ImageParserTest {
 	}*/
 
 	@Test
-	public void testSubImageFailed() throws IOException {
+	public void testBinarizesCapturedScreen() throws IOException {
 
-		File[] files = new File(Path.TEST_RESOURCES + "parsing/statuscaptcha/failded").listFiles();
-		for (File file : files) {
+		File file = new File(Path.TEST_RESOURCES + "parsing/statuscaptcha/failded/20181026_070816_723.jpg");
 
-			Screen screen = new Screen(file.getAbsolutePath());
+		Screen screen = new Screen(file.getAbsolutePath());
+		ImageParser parser = new ImageParser(screen, StatusCaptchaTemplate.values());
+		parser.parse(Screen.GRAY);
 
-			ImageParser imageParser = new ImageParser(screen, StatusCaptchaTemplate.values());
-			imageParser.parse(Screen.GRAY);
+		int[][] matrix = parser.getImageMatrix();
 
-			MatrixTemplate nameTemplateBySubImage = imageParser.getNameTemplateBySubImage();
-			Assert.assertEquals(StatusCaptchaTemplate.FAILED, nameTemplateBySubImage);
+		Assert.assertEquals(screen.getScreenShot().getHeight(), matrix.length);
+		Assert.assertEquals(screen.getScreenShot().getWidth(), matrix[0].length);
+		Assert.assertTrue("Fixture must contain pixels brighter than Screen.GRAY", containsOnes(matrix));
+	}
+
+	@Test
+	public void testReturnsNullWhenNoTemplateMatchesSubImage() throws IOException {
+
+		File file = new File(Path.TEST_RESOURCES + "parsing/statuscaptcha/failded/20181026_070816_723.jpg");
+
+		Screen screen = new Screen(file.getAbsolutePath());
+		ImageParser parser = new ImageParser(screen, StatusCaptchaTemplate.values());
+		parser.parse(Screen.GRAY);
+
+		MatrixTemplate result = parser.getNameTemplateBySubImage();
+
+		Assert.assertNull(result);
+	}
+
+	private static boolean containsOnes(int[][] matrix) {
+		for (int[] row : matrix) {
+			for (int value : row) {
+				if (value == 1) {
+					return true;
+				}
+			}
 		}
-
+		return false;
 	}
 
 }

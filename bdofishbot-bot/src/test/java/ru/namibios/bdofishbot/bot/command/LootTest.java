@@ -1,12 +1,9 @@
 package ru.namibios.bdofishbot.bot.command;
 
-import org.apache.log4j.Logger;
 import org.junit.Before;
 import ru.namibios.bdofishbot.cli.Application;
 
 public class LootTest {
-
-    private final static Logger LOG = Logger.getLogger(LootTest.class);
 
     @Before
     public void init() {

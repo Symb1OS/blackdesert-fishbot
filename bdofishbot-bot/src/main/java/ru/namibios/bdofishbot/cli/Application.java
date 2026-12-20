@@ -1,9 +1,9 @@
 package ru.namibios.bdofishbot.cli;
 
-import net.lingala.zip4j.core.ZipFile;
+import net.lingala.zip4j.ZipFile;
 import net.lingala.zip4j.model.ZipParameters;
 import org.aeonbits.owner.ConfigFactory;
-import org.apache.log4j.Logger;
+import lombok.extern.slf4j.Slf4j;
 import ru.namibios.bdofishbot.bot.service.HttpService;
 import ru.namibios.bdofishbot.cli.config.ApplicationConfig;
 import ru.namibios.bdofishbot.cli.config.Message;
@@ -25,6 +25,7 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.UUID;
 
+@Slf4j
 public class Application {
 
 	public static final int CODE_OK = 0;
@@ -44,9 +45,6 @@ public class Application {
 	public static final int CODE_CLOSE_GUI = 15;
 	public static final int CODE_USER_ALREADY_LOGGED = 16;
 	public static final int CODE_UNDEFINED_PROFILE = 17;
-
-	private static final Logger LOG = Logger.getLogger(Application.class);
-
 	private static final String PROPERTY_FILE_NAME = "resources/application.properties";
 
 	public static final String SESSION = UUID.randomUUID().toString();
@@ -66,7 +64,7 @@ public class Application {
 
 	public static User getUser(){
 		if (user == null) {
-			LOG.debug("User initialization..");
+			log.debug("User initialization..");
 
 			HttpService httpService = new HttpService();
 			user = new User();
@@ -77,13 +75,13 @@ public class Application {
 				user.saveHash();
 
 				if (user.getCode() != Application.CODE_OK) {
-					LOG.error("Code " + user.getCode() + ". Description: " + user.getMessage());
+					log.error("Code " + user.getCode() + ". Description: " + user.getMessage());
 					JOptionPane.showMessageDialog(null, "Description: " + user.getMessage(), "Warning", JOptionPane.ERROR_MESSAGE);
 					Application.closeBot(user.getCode());
 				}
 
 			} catch (IOException | URISyntaxException e) {
-				LOG.error(ExceptionUtils.getString(e));
+				log.error(ExceptionUtils.getString(e));
 			}
 
 		}
@@ -94,43 +92,44 @@ public class Application {
 		try {
 			Application.config.store(new FileOutputStream(new File(PROPERTY_FILE_NAME)), "");
 		}catch (Exception e) {
-            LOG.error(ExceptionUtils.getString(e));
+            log.error(ExceptionUtils.getString(e));
 		}
 	}
 
 	public static void sync(){
 
-		LOG.info("Start sync..");
+		log.info("Start sync..");
 
 		try {
 
-			LOG.info("Create archive..");
+			log.info("Create archive..");
 
 			String version = AppUtils.getVersion();
 			String lootFolder = Path.BOT_HOME + version + "/";
 			File file = new File(lootFolder);
 			if (file.mkdirs()) {
-				LOG.info("Dir created: " + lootFolder);
+				log.info("Dir created: " + lootFolder);
 			}
 
 			String archive = lootFolder + "loot.zip";
 
 			Files.deleteIfExists(Paths.get(archive));
 
-			ZipFile zipFile = new ZipFile(archive);
-			zipFile.addFolder(Path.RESOURCES, new ZipParameters());
+			try (ZipFile zipFile = new ZipFile(archive)) {
+				zipFile.addFolder(new File(Path.RESOURCES), new ZipParameters());
+			}
 
-			LOG.info("Archive " + archive + " created..");
+			log.info("Archive " + archive + " created..");
 
 		} catch (Exception e) {
-            LOG.error(ExceptionUtils.getString(e));
+            log.error(ExceptionUtils.getString(e));
 		}
 
     }
 
 	public static void closeBot(int status){
 
-		LOG.info("Close bot with status - " + status);
+		log.info("Close bot with status - " + status);
 
 		if (Application.getInstance().LOOT_SYNC()) {
 			sync();
@@ -145,7 +144,7 @@ public class Application {
 			httpService.close(status);
 
 		} catch (IOException e) {
-			LOG.error(ExceptionUtils.getString(e));
+			log.error(ExceptionUtils.getString(e));
 		}
 
 		System.exit(status);
@@ -154,7 +153,7 @@ public class Application {
 
 	public static void restart() throws IOException {
 
-		LOG.info("Restart application..");
+		log.info("Restart application..");
 
 		close();
 
@@ -171,7 +170,7 @@ public class Application {
 
 	public static void shutdownPc() {
 
-		LOG.info("Shutdown PC..");
+		log.info("Shutdown PC..");
 
 		close();
 
@@ -180,7 +179,7 @@ public class Application {
 			Runtime.getRuntime().exec("shutdown /s");
 
 		} catch (IOException e) {
-			LOG.error(ExceptionUtils.getString(e));
+			log.error(ExceptionUtils.getString(e));
 		}
 
 		closeBot(CODE_SHUTDOWN_PC);
@@ -204,7 +203,7 @@ public class Application {
 			socket.close();
 
 		} catch (Exception e) {
-			LOG.error(ExceptionUtils.getString(e));
+			log.error(ExceptionUtils.getString(e));
 		}
 	}
 
@@ -220,12 +219,12 @@ public class Application {
 
 	public static Locale getLocale() {
 		String language = Application.getInstance().LANGUAGE();
-		LOG.debug("Language: " + language);
+		log.debug("Language: " + language);
 
 		Locale locale = LOCALES.get(language);
 		if (locale == null) {
 			locale = LOCALES.get("English");
-			LOG.debug("Unknown locale. Setting by default");
+			log.debug("Unknown locale. Setting by default");
 		}
 
 		return locale;
@@ -265,14 +264,14 @@ public class Application {
 
 			catch (BindException e) {
 				JOptionPane.showMessageDialog(null, "Program already running on port: " + Application.getInstance().LOCAL_PORT(), "Warning", JOptionPane.ERROR_MESSAGE);
-				LOG.error("Program already running on port: " + Application.getInstance().LOCAL_PORT());
-				LOG.error(ExceptionUtils.getString(e));
+				log.error("Program already running on port: " + Application.getInstance().LOCAL_PORT());
+				log.error(ExceptionUtils.getString(e));
 				Application.closeBot(Application.CODE_ALREADY_RUNNING);
 				return false;
 			}
 			catch (IOException e) {
-				LOG.error("Unexpected error.");
-				LOG.error(ExceptionUtils.getString(e));
+				log.error("Unexpected error.");
+				log.error(ExceptionUtils.getString(e));
 				Application.closeBot(Application.CODE_ALREADY_RUNNING);
 				return false;
 			}
@@ -283,9 +282,6 @@ public class Application {
 	}
 
 	private static class HostAvailabilityCheck extends Check {
-
-		private static final Logger LOG = Logger.getLogger(HostAvailabilityCheck.class);
-
 		@Override
 		public boolean check() {
 
@@ -299,10 +295,10 @@ public class Application {
 				return next();
 
 			} catch (IOException e) {
-				LOG.error(ExceptionUtils.getString(e));
+				log.error(ExceptionUtils.getString(e));
 			}
 
-			LOG.error(Message.SERVER_NOT_AVAILABLE_EN);
+			log.error(Message.SERVER_NOT_AVAILABLE_EN);
 			JOptionPane.showMessageDialog(null, Message.SERVER_NOT_AVAILABLE_EN, "Warning", JOptionPane.ERROR_MESSAGE);
 
 			return false;
@@ -310,9 +306,6 @@ public class Application {
 	}
 
 	private static class ResolutionCheck extends Check {
-
-		private static final Logger LOG = Logger.getLogger(ResolutionCheck.class);
-
 		@Override
 		public boolean check() {
 
@@ -324,11 +317,11 @@ public class Application {
 			int width = gd.getDisplayMode().getWidth();
 			int height = gd.getDisplayMode().getHeight();
 
-			LOG.debug("width = " + width);
-			LOG.debug("height = " + height);
+			log.debug("width = " + width);
+			log.debug("height = " + height);
 
 			if (width != 1920 || height != 1080) {
-				LOG.error("Unsupported resolution: " + width + "x" + height);
+				log.error("Unsupported resolution: " + width + "x" + height);
 				JOptionPane.showMessageDialog(null, "Supporting only 1920x1080", "Unsupported resolution", JOptionPane.ERROR_MESSAGE);
 				Application.closeBot(Application.CODE_UNSUPPORTED_RESOLUTION);
 				return false;

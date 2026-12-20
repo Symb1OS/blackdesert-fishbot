@@ -2,6 +2,8 @@ package ru.namibios.bdofishbot.bot;
 
 import org.junit.Assert;
 import org.junit.Before;
+import org.junit.BeforeClass;
+import org.junit.Ignore;
 import org.junit.Test;
 import ru.namibios.bdofishbot.bot.service.HttpService;
 import ru.namibios.bdofishbot.cli.config.Path;
@@ -10,9 +12,17 @@ import ru.namibios.bdofishbot.utils.ImageUtils;
 import java.io.IOException;
 import java.util.UUID;
 
+@Ignore("requires the live fishingserver backend")
 public class HttpServiceTest {
 
     private HttpService http;
+
+    @BeforeClass
+    public static void setProfile() {
+        if (System.getProperty("profile") == null) {
+            System.setProperty("profile", "prod");
+        }
+    }
 
     @Before
     public void setUp() throws Exception {

@@ -1,6 +1,6 @@
 package ru.namibios.bdofishbot.bot.service.input;
 
-import org.apache.log4j.Logger;
+import lombok.extern.slf4j.Slf4j;
 import ru.namibios.bdofishbot.bot.Touch;
 import ru.namibios.bdofishbot.bot.command.Command;
 import ru.namibios.bdofishbot.bot.command.ShortCommand;
@@ -14,10 +14,8 @@ import ru.namibios.bdofishbot.utils.DelayUtils;
 import java.awt.event.KeyEvent;
 import java.io.IOException;
 
+@Slf4j
 public class EmulationService implements InputService{
-
-    private static final Logger LOG = Logger.getLogger(EmulationService.class);
-
     private static final String TOUCH_MATCHER = "\\[{1}[0-9]{1,}[,]{1}[0-9]{1,}\\]{1}";
     private static final String SLOT_MATCHER = "[a-zA-Z]{4}\\[{1}[0-9]{1}\\]{1}";
 
@@ -32,12 +30,12 @@ public class EmulationService implements InputService{
     }
 
     private void inputCaptcha(String  captcha){
-        LOG.info("Input captcha " + captcha);
+        log.info("Input captcha " + captcha);
         emulationInput.sendInput(captcha);
     }
 
     private void inputSpace(){
-        LOG.info("Input space");
+        log.info("Input space");
         emulationInput.sendInput(KeyEvent.VK_SPACE);
     }
 
@@ -45,13 +43,13 @@ public class EmulationService implements InputService{
 
         command = command.replaceAll("\\s", "");
         if (!command.matches(SLOT_MATCHER)) {
-            LOG.error("Unparsible command: " + command);
+            log.error("Unparsible command: " + command);
             return;
         }
 
         int hotKey = Integer.valueOf(command.substring(command.indexOf("[") + 1, command.indexOf("]")));
 
-        LOG.debug("HotKey: " + hotKey);
+        log.debug("HotKey: " + hotKey);
 
         emulationInput.sendInput(Character.forDigit(hotKey, 16));
     }
@@ -67,7 +65,7 @@ public class EmulationService implements InputService{
     private void clickSequence(Touch[] touches){
         for (Touch touch : touches) {
             if (touch.isActive()) {
-                LOG.debug(touch);
+                log.debug("{}", touch);
                 emulationInput.clickLeft(touch.getX(),touch.getY());
                 DelayUtils.delay(Application.getInstance().MOUSE_CLICK_SEQUENCE_DELAY());
             }
@@ -100,7 +98,7 @@ public class EmulationService implements InputService{
         emulationInput.sendInput(KeyEvent.VK_CONTROL);
         for (String touch : command.split(ShortCommand.LOOT.getKey())) {
 
-            LOG.debug("Loot" + touch + "");
+            log.debug("Loot" + touch + "");
             if (touch.isEmpty()) continue;
 
             boolean isConfirm = touch.endsWith("!");
@@ -110,7 +108,7 @@ public class EmulationService implements InputService{
             DelayUtils.delay(TWO_SECONDS);
 
             if (isConfirm) {
-                LOG.debug("Loot confirm..");
+                log.debug("Loot confirm..");
                 emulationInput.sendInput(KeyEvent.VK_F);
                 DelayUtils.delay(TWO_SECONDS);
 
@@ -126,25 +124,25 @@ public class EmulationService implements InputService{
 
         command = command.replaceAll("\\s", "");
         if(!command.matches(TOUCH_MATCHER)){
-            LOG.error("Unparsible command: " + command);
+            log.error("Unparsible command: " + command);
             return;
         }
 
         int x = Integer.parseInt(command.substring(command.indexOf("[") + 1, command.indexOf(",")));
         int y = Integer.parseInt(command.substring(command.indexOf(",") + 1, command.indexOf("]")));
 
-        LOG.debug("x: " + x + "; y: " + y);
+        log.debug("x: " + x + "; y: " + y);
 
         emulationInput.clickRight(x, y);
     }
 
     private void takeAll() {
-        LOG.info("Take all loot");
+        log.info("Take all loot");
         emulationInput.sendInput(KeyEvent.VK_R);
     }
 
     private void mark() {
-        LOG.info("Marked self thief");
+        log.info("Marked self thief");
 
         emulationInput.sendInput(KeyEvent.VK_CONTROL);
         clickSequence(Application.getInstance().SELF_THIEF_TOUCHES());
@@ -152,7 +150,7 @@ public class EmulationService implements InputService{
     }
 
     private void exit() {
-        LOG.info("Exit game");
+        log.info("Exit game");
 
         emulationInput.sendInput(KeyEvent.VK_ESCAPE);
         DelayUtils.delay(200);
@@ -166,13 +164,13 @@ public class EmulationService implements InputService{
     }
 
     private void skipCalendar() {
-        LOG.info("Close pop-up windows");
+        log.info("Close pop-up windows");
 
         emulationInput.sendInput(KeyEvent.VK_ESCAPE);
     }
 
     private void inventory(){
-        LOG.info("Open/close inventory");
+        log.info("Open/close inventory");
         emulationInput.sendInput(KeyEvent.VK_I);
     }
 
@@ -182,11 +180,11 @@ public class EmulationService implements InputService{
         String key = command.getKey();
 
         if (key.isEmpty()) {
-            LOG.debug("Empty command");
+            log.debug("Empty command");
             return false;
         }
 
-        LOG.info("Parsing command: " + key);
+        log.info("Parsing command: " + key);
 
         if (key.startsWith(ShortCommand.SPACE.getKey())) {
             inputSpace();

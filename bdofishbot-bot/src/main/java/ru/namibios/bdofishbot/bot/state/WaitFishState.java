@@ -1,6 +1,6 @@
 package ru.namibios.bdofishbot.bot.state;
 
-import org.apache.log4j.Logger;
+import lombok.extern.slf4j.Slf4j;
 import ru.namibios.bdofishbot.bot.Screen;
 import ru.namibios.bdofishbot.bot.Stats;
 import ru.namibios.bdofishbot.bot.command.Calendar;
@@ -14,10 +14,8 @@ import ru.namibios.bdofishbot.utils.ImageUtils;
 
 import java.io.IOException;
 
+@Slf4j
 public class WaitFishState extends State {
-
-	private static final Logger LOG = Logger.getLogger(WaitFishState.class);
-
 	private final HttpService httpService;
 	private final Stats stats;
 
@@ -44,7 +42,7 @@ public class WaitFishState extends State {
 
 			try {
 
-				LOG.info("Side task: " + task);
+				log.info("Side task: " + task);
 
 				switch (task) {
 
@@ -67,8 +65,8 @@ public class WaitFishState extends State {
 				}
 
 			} catch (IOException e) {
-				LOG.info(String.format(Message.LOG_FORMAT_ERROR, e));
-				LOG.error(ExceptionUtils.getString(e));
+				log.info(String.format(Message.LOG_FORMAT_ERROR, e));
+				log.error(ExceptionUtils.getString(e));
 			}
 
 		}
@@ -76,7 +74,7 @@ public class WaitFishState extends State {
 
 	@Override
 	public void onStep() {
-		LOG.info("Wait fish..");
+		log.info("Wait fish..");
 
 		try {
 
@@ -88,19 +86,19 @@ public class WaitFishState extends State {
 			}
 
 			if (inputService.send(new WaitFish(Application.getInstance().SPACE()))) {
-				LOG.info("Fish detected..");
+				log.info("Fish detected..");
 				fishBot.setState(new CutFishState(fishBot));
 
 			} else if (timer.isOver(Application.getInstance().TIME_CHANGE_ROD())) {
-				LOG.info("Waiting time for fish is out..");
+				log.info("Waiting time for fish is out..");
 				fishBot.setState(new ChangeRodState(fishBot));
 			}
 
 			stats.initWaitFishEnd();
 
 		} catch (Exception e) {
-			LOG.info(String.format(Message.LOG_FORMAT_ERROR, e));
-			LOG.error(ExceptionUtils.getString(e));
+			log.info(String.format(Message.LOG_FORMAT_ERROR, e));
+			log.error(ExceptionUtils.getString(e));
 		}
 	}
 

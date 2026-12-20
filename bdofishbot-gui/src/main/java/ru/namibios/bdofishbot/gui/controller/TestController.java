@@ -1,16 +1,14 @@
 package ru.namibios.bdofishbot.gui.controller;
 
-import org.apache.log4j.Logger;
+import lombok.extern.slf4j.Slf4j;
 
 import java.awt.*;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 import java.io.IOException;
 
+@Slf4j
 public class TestController implements ActionListener{
-
-	private static final Logger LOG = Logger.getLogger(TestController.class);
-	
 	public TestController() {
 		// TODO Auto-generated constructor stub
 	}
@@ -21,7 +19,7 @@ public class TestController implements ActionListener{
     }
 
     private static void printFact(){
-	    LOG.info(String.format("Position [%s, %s]", (int) MouseInfo.getPointerInfo().getLocation().getLocation().getX(),
+	    log.info(String.format("Position [%s, %s]", (int) MouseInfo.getPointerInfo().getLocation().getLocation().getX(),
                 (int) MouseInfo.getPointerInfo().getLocation().getLocation().getY()));
     }
 
@@ -37,7 +35,7 @@ public class TestController implements ActionListener{
     }
 
    /* private static void testRods() throws IOException {
-        LOG.info("Test rods..");
+        log.info("Test rods..");
 
         EmulationService emulationService = new EmulationService(new AWTRobot());
         RodService rodService = new RodService(8);
@@ -47,7 +45,7 @@ public class TestController implements ActionListener{
             DelayUtils.delay(2000);
 
             String next = rodService.getNext();
-            LOG.info(next);
+            log.info(next);
             emulationService.send(() -> next);
 
             printFact();
