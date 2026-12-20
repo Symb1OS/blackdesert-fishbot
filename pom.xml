@@ -16,7 +16,7 @@
 
     <properties>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
-        <revision>3.3.5</revision>
+        <revision>3.4.0</revision>
         <maven.compiler.release>25</maven.compiler.release>
         <slf4j.version>2.0.20</slf4j.version>
         <log4j2.version>2.24.3</log4j2.version>
